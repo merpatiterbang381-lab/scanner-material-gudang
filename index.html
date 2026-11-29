@@ -901,8 +901,8 @@ function saveData() {
 
 
   // PARAMETER API
-  // Request ID OUT dikirim melalui parameter suratJalan
-  // sesuai integrasi Code.gs Material Shop.
+  // Number Surat Jalan hanya untuk LOCAL IN.
+  // Request ID dikirim secara terpisah untuk transaksi OUT.
 
   const params = new URLSearchParams({
 
@@ -916,7 +916,13 @@ function saveData() {
     suratJalan: (
       source === "LOCAL" && transactionType === "IN"
         ? suratJalan
-        : (transactionType === "OUT" ? requestId : "")
+        : ""
+    ),
+
+    requestId: (
+      transactionType === "OUT"
+        ? requestId
+        : ""
     ),
 
     callback: "receiveScanResult"
@@ -990,6 +996,7 @@ window.receiveScanResult = function(result) {
       "Number PO: " + result.numberPO + "\n" +
       "Transaksi: " + result.transactionType + "\n" +
       (result.suratJalan ? "Nomor SJ: " + result.suratJalan + "\n" : "") +
+      (result.requestId ? "Request ID: " + result.requestId + "\n" : "") +
       "Qty Pack: " + result.qtyPack + "\n" +
       "Qty PCS: " + result.qtyPCS;
 
