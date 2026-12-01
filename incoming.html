@@ -142,6 +142,22 @@ tbody tr:hover{background:#f8fafc}
   .select,.date-input{flex:1;min-width:0}
   .btn{flex:1}
 }
+.nav-home{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 15px;
+  background:#bd2634;
+  color:#fff;
+  border-radius:8px;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+  transition:.2s;
+}
+.nav-home:hover{
+  background:#971d29;
+}
 </style>
 </head>
 
@@ -154,12 +170,21 @@ tbody tr:hover{background:#f8fafc}
     <p>PT INGRESS INDUSTRIAL INDONESIA</p>
     <p id="pageDescription">Monitoring material masuk LOCAL dan IMPORT</p>
   </div>
-  <div>
-    <div class="live" id="liveLabel">● LIVE MOVEMENT DATA</div>
-    <div class="updated" id="lastUpdated">Menunggu data...</div>
+
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <a href="https://sites.google.com/view/ingress-wms/home"
+       target="_top"
+       class="nav-home">
+      ⌂ HOME
+    </a>
+
+    <div>
+      <div class="live" id="liveLabel">● LIVE MOVEMENT DATA</div>
+      <div class="updated" id="lastUpdated">Menunggu data...</div>
+    </div>
   </div>
 </header>
-
+  
 <div class="heading">
   <h2 id="overviewTitle">Incoming Overview</h2>
   <span>Ringkasan pergerakan material</span>
