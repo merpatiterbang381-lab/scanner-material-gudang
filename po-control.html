@@ -312,6 +312,24 @@ tbody tr:hover {
     flex: 1;
   }
 }
+nav .nav-home{
+  display:inline-block;
+  padding:9px 16px;
+  background:#bd2634;
+  color:#ffffff;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+  border-radius:8px;
+  border:1px solid #bd2634;
+  transition:.2s;
+  white-space:nowrap;
+}
+
+nav .nav-home:hover{
+  background:#971d29;
+  border-color:#971d29;
+}
 </style>
 </head>
 
@@ -325,6 +343,9 @@ tbody tr:hover {
     </div>
     <div class="header-right">
       <div>WAREHOUSE DASHBOARD</div>
+      <nav>
+  <a href="home.html" class="nav-home">⌂ HOME</a>
+</nav>
       <div id="lastUpdate">Menunggu data...</div>
     </div>
   </header>
