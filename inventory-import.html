@@ -41,19 +41,33 @@ nav .nav-home:hover{
   align-items:flex-end;
 }
 </style></head><body><div class="container">
-<div class="header-right">
+<header class="header">
 
-  <nav>
-    <a href="home.html" class="nav-home">⌂ HOME</a>
-  </nav>
-
-  <div class="header-info">
-    <div class="live">● LIVE LOCAL INVENTORY DATA</div>
-    <div class="updated" id="lastUpdated">
-      Menunggu data...
-    </div>
+  <!-- HEADER KIRI -->
+  <div>
+    <h1>Inventory IMPORT</h1>
+    <p>PT INGRESS INDUSTRIAL INDONESIA</p>
+    <p>Monitoring persediaan material import</p>
   </div>
 
+  <!-- HEADER KANAN -->
+  <div class="header-right">
+
+    <nav>
+      <a href="home.html" class="nav-home">⌂ HOME</a>
+    </nav>
+
+    <div class="header-info">
+      <div class="live">● LIVE IMPORT INVENTORY DATA</div>
+
+      <div class="updated" id="lastUpdated">
+        Menunggu data...
+      </div>
+    </div>
+
+  </div>
+
+</header>
 </div>
 <div class="heading"><h2>Inventory Overview</h2><span>Ringkasan persediaan IMPORT</span></div><section class="cards"><div class="card"><div class="label">TOTAL PART NUMBER</div><div class="value" id="totalPart">-</div><div class="note">Part terdaftar pada batch IMPORT</div></div>
 <div class="card green"><div class="label">TOTAL SISA STOCK</div><div class="value" id="totalStorage">-</div><div class="note">Akumulasi sisa stock IMPORT</div></div>
