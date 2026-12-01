@@ -158,6 +158,23 @@ tbody tr:hover{background:#f8fafc}
 .nav-home:hover{
   background:#971d29;
 }
+nav .nav-home{
+  display:inline-block;
+  padding:9px 16px;
+  background:#bd2634;
+  color:#ffffff;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+  border-radius:8px;
+  border:1px solid #bd2634;
+  transition:.2s;
+}
+
+nav .nav-home:hover{
+  background:#971d29;
+  border-color:#971d29;
+}
 </style>
 </head>
 
@@ -173,8 +190,8 @@ tbody tr:hover{background:#f8fafc}
 
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <nav>
-    <a href="home.html">Home</a>
-    </nav>
+  <a href="home.html" class="nav-home">⌂ HOME</a>
+</nav>
     <div>
       <div class="live" id="liveLabel">● LIVE MOVEMENT DATA</div>
       <div class="updated" id="lastUpdated">Menunggu data...</div>
