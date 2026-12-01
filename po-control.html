@@ -330,6 +330,21 @@ nav .nav-home:hover{
   background:#971d29;
   border-color:#971d29;
 }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.header-right nav {
+  margin: 0;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
 </style>
 </head>
 
@@ -337,19 +352,22 @@ nav .nav-home:hover{
 <div class="container">
 
   <header class="header">
-    <div>
-      <h1>PO CONTROL</h1>
-      <p>Warehouse Management System | Purchase Order Monitoring</p>
-    </div>
-    <div class="header-right">
-      <nav>
-  <a href="home.html" class="nav-home">⌂ HOME</a>
-</nav>
-      <div>WAREHOUSE DASHBOARD</div>
-            <div id="lastUpdate">Menunggu data...</div>
-    </div>
-  </header>
+  <div>
+    <h1>PO CONTROL</h1>
+    <p>Warehouse Management System | Purchase Order Monitoring</p>
+  </div>
 
+  <div class="header-right">
+    <nav>
+      <a href="home.html" class="nav-home">⌂ HOME</a>
+    </nav>
+
+    <div class="header-info">
+      <div>WAREHOUSE DASHBOARD</div>
+      <div id="lastUpdate">Menunggu data...</div>
+    </div>
+  </div>
+</header>
   <div class="section-title">PO Overview</div>
 
   <section class="cards">
