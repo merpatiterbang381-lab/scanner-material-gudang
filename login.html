@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>INGRESS WMS | Login Portal</title>
 
 <style>
@@ -11,6 +12,7 @@
   --navy2: #203650;
   --cyan: #00a6c7;
   --red: #bd2634;
+  --red-dark: #971d29;
   --bg: #eef2f6;
   --white: #ffffff;
   --muted: #77869a;
@@ -24,7 +26,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(135deg, #142338, #203650);
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +44,7 @@ body {
 
 .login-header {
   background: var(--navy);
-  padding: 35px 25px 30px;
+  padding: 32px 25px;
   text-align: center;
   color: white;
 }
@@ -51,7 +53,7 @@ body {
   width: 85px;
   height: 85px;
   object-fit: contain;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .login-header h1 {
@@ -73,7 +75,7 @@ body {
 
 .login-title {
   color: var(--navy);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: bold;
   margin: 0 0 7px;
 }
@@ -115,19 +117,20 @@ body {
 }
 
 .password-wrap input {
-  padding-right: 55px;
+  padding-right: 75px;
 }
 
 .show-password {
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   border: none;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 .login-button {
@@ -144,7 +147,7 @@ body {
 }
 
 .login-button:hover {
-  background: #971d29;
+  background: var(--red-dark);
 }
 
 .login-button:disabled {
@@ -155,11 +158,12 @@ body {
 .message {
   display: none;
   margin-top: 17px;
-  padding: 12px;
+  padding: 13px;
   border-radius: 8px;
   font-size: 13px;
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .message.error {
@@ -174,12 +178,21 @@ body {
   color: #167443;
 }
 
+.message a {
+  display: inline-block;
+  margin-top: 9px;
+  color: #006b91;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
 .login-footer {
   text-align: center;
   padding: 15px;
   background: #f7f9fb;
   color: var(--muted);
   font-size: 11px;
+  line-height: 1.6;
 }
 
 @media(max-width:480px) {
@@ -195,6 +208,7 @@ body {
 <div class="login-container">
 
   <div class="login-header">
+
     <img
       src="logo-ingress.png"
       class="logo"
@@ -204,11 +218,13 @@ body {
 
     <h1>INGRESS WMS</h1>
     <p>WAREHOUSE DIGITAL SYSTEM</p>
+
   </div>
 
   <div class="login-body">
 
     <h2 class="login-title">Welcome Back</h2>
+
     <p class="login-subtitle">
       Silakan login menggunakan akun Anda
     </p>
@@ -216,7 +232,9 @@ body {
     <form id="loginForm">
 
       <div class="form-group">
+
         <label for="username">Username</label>
+
         <input
           type="text"
           id="username"
@@ -224,12 +242,15 @@ body {
           autocomplete="username"
           required
         >
+
       </div>
 
       <div class="form-group">
+
         <label for="password">Password</label>
 
         <div class="password-wrap">
+
           <input
             type="password"
             id="password"
@@ -241,9 +262,13 @@ body {
           <button
             type="button"
             class="show-password"
-            onclick="togglePassword()"
-          >LIHAT</button>
+            id="showPassword"
+          >
+            LIHAT
+          </button>
+
         </div>
+
       </div>
 
       <button
@@ -254,9 +279,14 @@ body {
         LOGIN
       </button>
 
-      <div id="message" class="message"></div>
+      <div
+        id="message"
+        class="message"
+        aria-live="polite"
+      ></div>
 
     </form>
+
   </div>
 
   <div class="login-footer">
@@ -267,11 +297,13 @@ body {
 
 </div>
 
+
 <script>
 
 /* =====================================
-   DATABASE USERS
-   UBAH USERNAME DAN PASSWORD DI SINI
+   1. DATABASE USERS
+
+   GANTI USERNAME DAN PASSWORD DI SINI
 ===================================== */
 
 const USERS = {
@@ -300,7 +332,7 @@ const USERS = {
 
 
 /* =====================================
-   TUJUAN HALAMAN BERDASARKAN ROLE
+   2. TUJUAN HALAMAN
 ===================================== */
 
 const WMS_URL =
@@ -311,43 +343,65 @@ const SHOP_URL =
 
 
 /* =====================================
-   TAMPILKAN / SEMBUNYIKAN PASSWORD
+   3. ELEMEN HALAMAN
 ===================================== */
 
-function togglePassword() {
+const loginForm =
+  document.getElementById("loginForm");
 
-  const passwordInput =
-    document.getElementById("password");
+const loginButton =
+  document.getElementById("loginButton");
 
-  const button =
-    document.querySelector(".show-password");
+const messageBox =
+  document.getElementById("message");
 
-  if (passwordInput.type === "password") {
-    passwordInput.type = "text";
-    button.textContent = "SEMBUNYI";
-  } else {
-    passwordInput.type = "password";
-    button.textContent = "LIHAT";
-  }
+const passwordInput =
+  document.getElementById("password");
+
+
+/* =====================================
+   4. TAMPILKAN PASSWORD
+===================================== */
+
+document
+  .getElementById("showPassword")
+  .addEventListener("click", function() {
+
+    if (passwordInput.type === "password") {
+
+      passwordInput.type = "text";
+      this.textContent = "SEMBUNYI";
+
+    } else {
+
+      passwordInput.type = "password";
+      this.textContent = "LIHAT";
+
+    }
+
+  });
+
+
+/* =====================================
+   5. PESAN LOGIN
+===================================== */
+
+function showMessage(text, type) {
+
+  messageBox.innerHTML = "";
+  messageBox.className = "message " + type;
+
+  const textElement = document.createElement("div");
+  textElement.textContent = text;
+
+  messageBox.appendChild(textElement);
 
 }
 
 
 /* =====================================
-   PESAN LOGIN
+   6. REDIRECT BERDASARKAN ROLE
 ===================================== */
-
-function showMessage(message, type) {
-
-  const element =
-    document.getElementById("message");
-
-  element.textContent = message;
-  element.className = "message " + type;
-
-}
-
-
 
 function redirectByRole(role) {
 
@@ -358,43 +412,108 @@ function redirectByRole(role) {
     role === "pvd" ||
     role === "warehouse"
   ) {
-    destination =
-      "https://sites.google.com/view/ingress-wms/home";
-  }
 
-  else if (role === "production") {
-    destination =
-      "https://sites.google.com/view/ingress-wms/home/warehouse-shop";
+    destination = WMS_URL;
+
+  } else if (role === "production") {
+
+    destination = SHOP_URL;
+
   }
 
   if (!destination) {
-    showMessage("Role akun tidak dikenali.", "error");
+
+    showMessage(
+      "Role akun tidak dikenali.",
+      "error"
+    );
+
+    loginButton.disabled = false;
+    loginButton.textContent = "LOGIN";
+
     return;
+
   }
 
   showMessage(
-    "Login berhasil. Mengalihkan halaman...",
+    "Login berhasil. Sedang membuka halaman tujuan...",
     "success"
   );
 
-  // Buka tujuan di halaman utama, bukan di dalam iframe
-  const link = document.createElement("a");
-  link.href = destination;
-  link.target = "_top";
-  link.style.display = "none";
+  /*
+    Membuka tab baru secara langsung
+    dari proses klik tombol LOGIN.
+  */
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  let newTab = null;
+
+  try {
+
+    newTab = window.open(
+      destination,
+      "_blank"
+    );
+
+  } catch (error) {
+
+    newTab = null;
+
+  }
+
+  if (newTab) {
+
+    try {
+      newTab.opener = null;
+    } catch (error) {}
+
+    messageBox.appendChild(
+      document.createElement("br")
+    );
+
+    const note = document.createElement("div");
+    note.textContent =
+      "Halaman tujuan sudah diminta untuk dibuka di tab baru.";
+
+    messageBox.appendChild(note);
+
+    loginButton.textContent = "BERHASIL";
+
+  } else {
+
+    /*
+      Jika pop-up diblokir,
+      tampilkan link yang bisa diklik manual.
+    */
+
+    showMessage(
+      "Login berhasil, tetapi browser memblokir pop-up. Klik link di bawah untuk melanjutkan.",
+      "success"
+    );
+
+    const link = document.createElement("a");
+
+    link.href = destination;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "BUKA HALAMAN TUJUAN";
+
+    messageBox.appendChild(link);
+
+    loginButton.disabled = false;
+    loginButton.textContent = "LOGIN";
+
+  }
+
 }
 
+
 /* =====================================
-   PROSES LOGIN
+   7. PROSES LOGIN
 ===================================== */
 
-document
-  .getElementById("loginForm")
-  .addEventListener("submit", function(event) {
+loginForm.addEventListener(
+  "submit",
+  function(event) {
 
     event.preventDefault();
 
@@ -404,14 +523,14 @@ document
       .trim()
       .toLowerCase();
 
-    const password = document
-      .getElementById("password")
-      .value;
+    const password =
+      passwordInput.value;
 
-    const loginButton =
-      document.getElementById("loginButton");
+    /*
+      Username tidak membedakan
+      huruf besar dan huruf kecil.
+    */
 
-    // Cari akun tanpa membedakan kapitalisasi username
     const user = USERS[username];
 
     if (!user) {
@@ -422,6 +541,7 @@ document
       );
 
       return;
+
     }
 
     if (user.password !== password) {
@@ -432,20 +552,22 @@ document
       );
 
       return;
+
     }
 
     loginButton.disabled = true;
     loginButton.textContent = "MEMPROSES...";
 
+    /*
+      Redirect dipanggil langsung dari
+      event submit agar kesempatan
+      membuka tab baru tidak hilang.
+    */
+
     redirectByRole(user.role);
 
-    // Jika redirect diblokir, tombol dikembalikan
-    setTimeout(function() {
-      loginButton.disabled = false;
-      loginButton.textContent = "LOGIN";
-    }, 3000);
-
-  });
+  }
+);
 
 </script>
 
