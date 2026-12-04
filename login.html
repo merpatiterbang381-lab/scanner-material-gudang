@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INGRESS | Login Portal</title>
+
+<style>
+:root {
+  --navy: #142338;
+  --navy2: #203650;
+  --cyan: #00a6c7;
+  --red: #bd2634;
+  --bg: #eef2f6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #142338, #203650);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 410px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+
+.header {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+  border-bottom: 4px solid var(--red);
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.header p {
+  font-size: 11px;
+  color: #a8c4d5;
+  margin-top: 8px;
+  letter-spacing: 1.5px;
+}
+
+.content {
+  padding: 30px;
+}
+
+h2 {
+  color: var(--navy);
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+
+.subtitle {
+  color: #77869a;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce2e9;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+}
+
+input:focus, select:focus {
+  border-color: var(--cyan);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 7px;
+  background: var(--red);
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:hover {
+  background: #971d29;
+}
+
+.message {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.footer {
+  text-align: center;
+  padding: 15px;
+  background: #f5f7fa;
+  color: #77869a;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+  <div class="header">
+    <div class="logo">INGRESS</div>
+    <p>WAREHOUSE MANAGEMENT SYSTEM</p>
+  </div>
+
+  <div class="content">
+
+    <h2>Welcome Back</h2>
+    <p class="subtitle">
+      Login untuk melanjutkan ke sistem.
+    </p>
+
+    <form id="loginForm">
+
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Masukkan username"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Masukkan password"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Login As</label>
+        <select id="role" required>
+          <option value="">Pilih Role</option>
+          <option value="admin">Admin</option>
+          <option value="pvd">PVD</option>
+          <option value="warehouse">Warehouse</option>
+          <option value="production">Production</option>
+        </select>
+      </div>
+
+      <button type="submit">SIGN IN</button>
+
+      <div class="message" id="message"></div>
+
+    </form>
+
+  </div>
+
+  <div class="footer">
+    PT INGRESS INDUSTRIAL INDONESIA
+  </div>
+
+</div>
+
+<script>
+const WMS_URL =
+"https://sites.google.com/view/ingress-wms/home";
+
+const SHOP_URL =
+"https://sites.google.com/view/ingress-wms/home/warehouse-shop";
+
+document.getElementById("loginForm")
+.addEventListener("submit", function(e) {
+
+  e.preventDefault();
+
+  const username =
+    document.getElementById("username").value.trim();
+
+  const password =
+    document.getElementById("password").value.trim();
+
+  const role =
+    document.getElementById("role").value;
+
+  const message =
+    document.getElementById("message");
+
+  if (!username || !password || !role) {
+    message.textContent = "Lengkapi semua data login.";
+    return;
+  }
+
+  let destination = "";
+
+  if (["admin", "pvd", "warehouse"].includes(role)) {
+    destination = WMS_URL;
+  }
+
+  if (role === "production") {
+    destination = SHOP_URL;
+  }
+
+  if (destination) {
+    window.top.location.href = destination;
+  }
+
+});
+</script>
+
+</body>
+</html>
