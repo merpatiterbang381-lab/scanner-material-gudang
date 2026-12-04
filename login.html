@@ -348,9 +348,6 @@ function showMessage(message, type) {
 }
 
 
-/* =====================================
-   REDIRECT BERDASARKAN ROLE
-===================================== */
 
 function redirectByRole(role) {
 
@@ -361,11 +358,13 @@ function redirectByRole(role) {
     role === "pvd" ||
     role === "warehouse"
   ) {
-    destination = WMS_URL;
+    destination =
+      "https://sites.google.com/view/ingress-wms/home";
   }
 
   else if (role === "production") {
-    destination = SHOP_URL;
+    destination =
+      "https://sites.google.com/view/ingress-wms/home/warehouse-shop";
   }
 
   if (!destination) {
@@ -378,15 +377,16 @@ function redirectByRole(role) {
     "success"
   );
 
-  // Navigasi langsung ke halaman utama
-  try {
-    window.top.location.assign(destination);
-  } catch (error) {
-    window.location.assign(destination);
-  }
+  // Buka tujuan di halaman utama, bukan di dalam iframe
+  const link = document.createElement("a");
+  link.href = destination;
+  link.target = "_top";
+  link.style.display = "none";
 
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 }
-
 
 /* =====================================
    PROSES LOGIN
