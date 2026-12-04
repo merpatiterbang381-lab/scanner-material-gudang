@@ -3,264 +3,627 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#142338">
 <title>INGRESS WMS | Home Dashboard</title>
 
 <style>
 :root {
-  --navy:#142338;
-  --navy2:#203b59;
-  --cyan:#00a6c7;
-  --red:#bd2634;
-  --bg:#f2f5f9;
-  --white:#fff;
-  --text:#26364a;
-  --muted:#77869a;
-  --border:#e5eaf0;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
-a{text-decoration:none;color:inherit}
-button{font-family:inherit}
-.page{width:100%;max-width:1500px;margin:auto;padding:22px}
-
-/* Authentication gate: dashboard stays hidden until session is verified */
-body.auth-pending .page{visibility:hidden}
-.auth-status{
-  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;
-  justify-content:center;padding:20px;background:var(--bg);color:var(--navy);
-  text-align:center;font-size:13px;line-height:1.6
-}
-.auth-status.hidden{display:none}
-.auth-status-card{
-  max-width:390px;width:100%;padding:25px;background:#fff;border:1px solid var(--border);
-  border-radius:14px;box-shadow:0 8px 28px rgba(20,35,56,.08)
-}
-.auth-spinner{
-  width:30px;height:30px;margin:0 auto 14px;border:3px solid #e6edf3;
-  border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* HEADER */
-.header{
-  background:var(--white);border-radius:14px;padding:15px 22px;display:flex;
-  justify-content:space-between;align-items:center;gap:20px;
-  box-shadow:0 4px 18px rgba(20,35,56,.06);margin-bottom:17px
-}
-.brand{display:flex;align-items:center;gap:18px;min-width:0}
-.brand-divider{width:1px;height:42px;background:var(--border);flex-shrink:0}
-.brand-info{min-width:0}
-.brand-name{color:var(--navy);font-size:21px;font-weight:850;letter-spacing:1px;white-space:nowrap}
-.brand-sub{color:var(--muted);font-size:10px;margin-top:5px;letter-spacing:.7px}
-.header-right{display:flex;align-items:center;justify-content:flex-end;gap:15px;text-align:right}
-.header-portal strong{display:block;color:var(--navy);font-size:11px}
-.header-portal small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.session-user{text-align:right;min-width:100px}
-.session-user strong{display:block;color:var(--navy);font-size:11px}
-.session-user small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.logout-button{
-  border:0;background:var(--red);color:#fff;padding:9px 13px;border-radius:7px;
-  font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap
-}
-.logout-button:hover{background:#971d29}
-.logout-button:disabled{opacity:.6;cursor:wait}
-
-/* NAVIGATION */
-.navigation{
-  background:var(--navy);border-radius:10px;padding:0 12px;display:flex;
-  align-items:center;gap:4px;overflow-x:auto;margin-bottom:19px
-}
-.navigation a{
-  color:#dce5ef;padding:15px 17px;font-size:11px;font-weight:750;
-  white-space:nowrap;border-bottom:3px solid transparent;transition:.2s
-}
-.navigation a:hover,.navigation a.active{
-  color:white;border-bottom-color:var(--red);background:rgba(255,255,255,.07)
+  --navy: #142338;
+  --navy2: #203b59;
+  --cyan: #00a6c7;
+  --red: #bd2634;
+  --bg: #f2f5f9;
+  --white: #ffffff;
+  --text: #26364a;
+  --muted: #77869a;
+  --border: #e5eaf0;
 }
 
-/* HERO */
-.hero{
-  min-height:245px;border-radius:16px;overflow:hidden;position:relative;
-  background:linear-gradient(110deg,#10243b,#1c4265);padding:38px 40px;
-  color:white;display:flex;align-items:center;margin-bottom:25px
-}
-.hero::after{
-  content:"INGRESS";position:absolute;right:-10px;bottom:-36px;
-  font-size:clamp(75px,13vw,155px);font-weight:900;letter-spacing:5px;
-  color:rgba(255,255,255,.045);pointer-events:none
-}
-.hero-content{position:relative;z-index:1;max-width:700px}
-.hero-tag{
-  display:inline-block;background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.2);padding:7px 12px;border-radius:30px;
-  font-size:10px;letter-spacing:1.1px;font-weight:700;margin-bottom:17px
-}
-.hero h1{font-size:clamp(30px,4vw,47px);line-height:1.1;font-weight:850}
-.hero h1 span{color:var(--cyan)}
-.hero p{color:#d0dce8;font-size:13px;line-height:1.7;margin-top:14px;max-width:550px}
-.hero-button{
-  display:inline-flex;align-items:center;gap:10px;background:var(--red);color:white;
-  padding:12px 18px;border-radius:7px;font-size:11px;font-weight:750;
-  margin-top:20px;transition:.2s
-}
-.hero-button:hover{background:#9e1e2b;transform:translateY(-2px)}
-
-/* SECTION TITLE */
-.section-heading{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;margin:23px 0 14px
-}
-.section-heading h2{color:var(--navy);font-size:16px;font-weight:800}
-.section-heading p{font-size:11px;color:var(--muted);margin-top:4px}
-.section-label{color:var(--red);font-size:10px;font-weight:800;letter-spacing:1px}
-
-/* DASHBOARD GRID */
-.dashboard-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:stretch}
-.panel{
-  background:white;border:1px solid var(--border);border-radius:13px;overflow:hidden;
-  box-shadow:0 4px 15px rgba(20,35,56,.035)
-}
-.panel-header{
-  padding:18px 20px;border-bottom:1px solid var(--border);display:flex;
-  justify-content:space-between;align-items:center;gap:10px
-}
-.panel-header h3{font-size:13px;color:var(--navy);font-weight:800}
-.panel-header span{font-size:10px;color:var(--muted)}
-
-/* QUICK ACCESS */
-.menu-list{padding:12px}
-.menu-item{
-  display:flex;align-items:center;gap:13px;padding:13px 11px;border-radius:9px;
-  margin-bottom:5px;transition:.2s;border:1px solid transparent
-}
-.menu-item:last-child{margin-bottom:0}
-.menu-item:hover{background:#f4f7fb;border-color:#e8edf3;transform:translateX(3px)}
-.menu-icon{
-  width:43px;height:43px;display:grid;place-items:center;border-radius:10px;
-  flex-shrink:0;background:#edf3f8
-}
-.menu-icon svg{
-  width:24px;height:24px;fill:none;stroke:var(--navy);stroke-width:1.8;
-  stroke-linecap:round;stroke-linejoin:round
-}
-.menu-icon .cyan{stroke:var(--cyan)}
-.menu-icon .red{stroke:var(--red)}
-.menu-icon .red-fill{fill:var(--red);stroke:var(--red)}
-.menu-text{flex:1;min-width:0}
-.menu-text strong{display:block;color:var(--navy);font-size:12px}
-.menu-text small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.menu-arrow{color:var(--red);font-size:21px;font-weight:bold}
-
-/* WAREHOUSE MONITORING */
-.monitor-content{padding:18px}
-.monitor-card{
-  padding:19px;border-radius:10px;margin-bottom:12px;display:flex;
-  justify-content:space-between;align-items:center;gap:10px;
-  background:#f4f7fb;border:1px solid #e9eef4
-}
-.monitor-card.incoming{border-left:4px solid var(--cyan)}
-.monitor-card.outgoing{border-left:4px solid var(--red)}
-.monitor-info strong{display:block;font-size:13px;color:var(--navy)}
-.monitor-info small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
-.monitor-icon{
-  width:42px;height:42px;display:grid;place-items:center;background:white;
-  border-radius:10px;font-size:24px;font-weight:bold
-}
-.incoming .monitor-icon{color:var(--cyan)}
-.outgoing .monitor-icon{color:var(--red)}
-.monitor-link{
-  display:block;text-align:center;border:1px solid var(--border);padding:12px;
-  border-radius:8px;color:var(--navy);font-size:11px;font-weight:700;transition:.2s
-}
-.monitor-link:hover{background:var(--navy);color:white}
-.monitor-note{
-  font-size:10px;line-height:1.7;color:var(--muted);margin-top:17px;padding:12px;
-  background:#f8fafc;border-radius:8px
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-/* FOOTER */
-.footer{
-  margin-top:23px;padding:21px;background:var(--navy);color:white;border-radius:12px;
-  display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
-.footer strong{font-size:12px;letter-spacing:.5px}
-.footer p{font-size:10px;color:#b9c8d8;margin-top:5px}
-.footer-right{font-size:10px;color:#b9c8d8;text-align:right}
 
-/* RESPONSIVE */
-@media(max-width:950px){
-  .dashboard-grid{grid-template-columns:1.1fr 1fr}
+a {
+  text-decoration: none;
+  color: inherit;
 }
-@media(max-width:650px){
-  .page{padding:11px}
-  .header{padding:13px}
-  .brand{gap:10px}
-  .brand-divider{height:35px}
-  .brand-name{font-size:15px}
-  .brand-sub{font-size:8px;letter-spacing:.3px}
-  .header-right{gap:8px}
-  .header-portal{display:none}
-  .session-user{min-width:0}
-  .session-user strong{font-size:10px}
-  .session-user small{font-size:9px}
-  .logout-button{padding:8px 9px;font-size:9px}
-  .navigation{padding:0 5px}
-  .navigation a{padding:13px 12px;font-size:10px}
-  .hero{padding:27px 22px;min-height:230px}
-  .hero h1{font-size:30px}
-  .hero p{font-size:11px}
-  .dashboard-grid{grid-template-columns:1fr}
-  .menu-list{padding:10px}
-  .menu-item{padding:13px 10px}
-  .monitor-content{padding:13px}
-  .section-heading{align-items:flex-start}
-  .footer{padding:17px}
-  .footer-right{text-align:left}
+
+.page {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+  padding: 22px;
+}
+
+/* ================= HEADER ================= */
+
+.header {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 15px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 18px rgba(20,35,56,.06);
+  margin-bottom: 17px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* LOGO PT INGRESS */
+.company-logo {
+  width: 300px;
+  max-width: 45vw;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 42px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.brand-info {
+  min-width: 0;
+}
+
+.brand-name {
+  color: var(--navy);
+  font-size: 21px;
+  font-weight: 850;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+  letter-spacing: .7px;
+}
+
+.header-right {
+  text-align: right;
+}
+
+.header-right strong {
+  display: block;
+  color: var(--navy);
+  font-size: 11px;
+}
+
+.header-right small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+/* ================= NAVIGATION ================= */
+
+.navigation {
+  background: var(--navy);
+  border-radius: 10px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  margin-bottom: 19px;
+}
+
+.navigation a {
+  color: #dce5ef;
+  padding: 15px 17px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: .2s;
+}
+
+.navigation a:hover,
+.navigation a.active {
+  color: white;
+  border-bottom-color: var(--red);
+  background: rgba(255,255,255,.07);
+}
+
+/* ================= HERO ================= */
+
+.hero {
+  min-height: 245px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(110deg, #10243b, #1c4265);
+  padding: 38px 40px;
+  color: white;
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.hero::after {
+  content: "INGRESS";
+  position: absolute;
+  right: -10px;
+  bottom: -36px;
+  font-size: clamp(75px, 13vw, 155px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: rgba(255,255,255,.045);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  font-weight: 700;
+  margin-bottom: 17px;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 4vw, 47px);
+  line-height: 1.1;
+  font-weight: 850;
+}
+
+.hero h1 span {
+  color: var(--cyan);
+}
+
+.hero p {
+  color: #d0dce8;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 14px;
+  max-width: 550px;
+}
+
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--red);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 750;
+  margin-top: 20px;
+  transition: .2s;
+}
+
+.hero-button:hover {
+  background: #9e1e2b;
+  transform: translateY(-2px);
+}
+
+/* ================= SECTION TITLE ================= */
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 23px 0 14px;
+}
+
+.section-heading h2 {
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.section-heading p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.section-label {
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* ================= DASHBOARD GRID ================= */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(20,35,56,.035);
+}
+
+.panel-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-header h3 {
+  font-size: 13px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.panel-header span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ================= QUICK ACCESS MENU ================= */
+
+.menu-list {
+  padding: 12px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 11px;
+  border-radius: 9px;
+  margin-bottom: 5px;
+  transition: .2s;
+  border: 1px solid transparent;
+}
+
+.menu-item:last-child {
+  margin-bottom: 0;
+}
+
+.menu-item:hover {
+  background: #f4f7fb;
+  border-color: #e8edf3;
+  transform: translateX(3px);
+}
+
+/* ICON - NAVY, CYAN, RED */
+
+.menu-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: #edf3f8;
+}
+
+.menu-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-icon .cyan {
+  stroke: var(--cyan);
+}
+
+.menu-icon .red {
+  stroke: var(--red);
+}
+
+.menu-icon .red-fill {
+  fill: var(--red);
+  stroke: var(--red);
+}
+
+.menu-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-text strong {
+  display: block;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+.menu-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.menu-arrow {
+  color: var(--red);
+  font-size: 21px;
+  font-weight: bold;
+}
+
+/* ================= WAREHOUSE MONITORING ================= */
+
+.monitor-content {
+  padding: 18px;
+}
+
+.monitor-card {
+  padding: 19px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #f4f7fb;
+  border: 1px solid #e9eef4;
+}
+
+.monitor-card.incoming {
+  border-left: 4px solid var(--cyan);
+}
+
+.monitor-card.outgoing {
+  border-left: 4px solid var(--red);
+}
+
+.monitor-info strong {
+  display: block;
+  font-size: 13px;
+  color: var(--navy);
+}
+
+.monitor-info small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.monitor-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.incoming .monitor-icon {
+  color: var(--cyan);
+}
+
+.outgoing .monitor-icon {
+  color: var(--red);
+}
+
+.monitor-link {
+  display: block;
+  text-align: center;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.monitor-link:hover {
+  background: var(--navy);
+  color: white;
+}
+
+.monitor-note {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 17px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+/* ================= FOOTER - HOME ONLY ================= */
+
+.footer {
+  margin-top: 23px;
+  padding: 21px;
+  background: var(--navy);
+  color: white;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.footer strong {
+  font-size: 12px;
+  letter-spacing: .5px;
+}
+
+.footer p {
+  font-size: 10px;
+  color: #b9c8d8;
+  margin-top: 5px;
+}
+
+.footer-right {
+  font-size: 10px;
+  color: #b9c8d8;
+  text-align: right;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 950px) {
+  .dashboard-grid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .company-logo {
+    width: 250px;
+  }
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 11px;
+  }
+
+  .header {
+    padding: 13px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .company-logo {
+    width: 190px;
+    max-width: 52vw;
+  }
+
+  .brand-divider {
+    height: 35px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    font-size: 8px;
+    letter-spacing: .3px;
+  }
+
+  .header-right {
+    display: none;
+  }
+
+  .navigation {
+    padding: 0 5px;
+  }
+
+  .navigation a {
+    padding: 13px 12px;
+    font-size: 10px;
+  }
+
+  .hero {
+    padding: 27px 22px;
+    min-height: 230px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .hero p {
+    font-size: 11px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-list {
+    padding: 10px;
+  }
+
+  .menu-item {
+    padding: 13px 10px;
+  }
+
+  .monitor-content {
+    padding: 13px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .footer {
+    padding: 17px;
+  }
+
+  .footer-right {
+    text-align: left;
+  }
 }
 </style>
 </head>
 
-<body class="auth-pending">
-
-<div class="auth-status" id="authStatus">
-  <div class="auth-status-card">
-    <div class="auth-spinner" id="authSpinner"></div>
-    <strong id="authStatusTitle">Memeriksa sesi login...</strong>
-    <p id="authStatusMessage">Mohon tunggu, INGRESS WMS sedang memverifikasi akses.</p>
-  </div>
-</div>
+<body>
 
 <main class="page">
 
   <!-- HEADER -->
   <header class="header">
+
     <div class="brand">
-      <div class="brand-divider"></div>
+
+     <div class="brand-divider"></div>
+
       <div class="brand-info">
         <div class="brand-name">INGRESS WMS</div>
         <div class="brand-sub">WAREHOUSE MANAGEMENT SYSTEM</div>
       </div>
+
     </div>
 
     <div class="header-right">
-      <div class="header-portal">
-        <strong>WAREHOUSE INFORMATION PORTAL</strong>
-        <small>Integrated Material Management</small>
-      </div>
-
-      <div class="session-user">
-        <strong id="loggedUsername">Memeriksa pengguna...</strong>
-        <small id="loggedRole">Memeriksa akses...</small>
-      </div>
-
-      <button type="button" class="logout-button" id="logoutButton" onclick="logoutWMS()">
-        LOGOUT
-      </button>
+      <strong>WAREHOUSE INFORMATION PORTAL</strong>
+      <small>Integrated Material Management</small>
     </div>
+
   </header>
 
   <!-- NAVIGATION -->
   <nav class="navigation">
+
     <a class="active" href="home.html">HOME</a>
     <a href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html" target="_blank" rel="noopener">QR SCANNER</a>
     <a href="inventory-local.html">LOCAL STOCK</a>
@@ -269,40 +632,59 @@ body.auth-pending .page{visibility:hidden}
     <a href="vendor-kpi.html">VENDOR KPI</a>
     <a href="incoming.html">INCOMING</a>
     <a href="outgoing.html">OUTGOING</a>
+
   </nav>
 
-  <!-- HERO -->
+  <!-- HERO BANNER -->
   <section class="hero">
+
     <div class="hero-content">
-      <div class="hero-tag">PT INGRESS INDUSTRIAL INDONESIA</div>
-      <h1>WAREHOUSE<br>MANAGEMENT <span>SYSTEM</span></h1>
+
+      <div class="hero-tag">
+        PT INGRESS INDUSTRIAL INDONESIA
+      </div>
+
+      <h1>
+        WAREHOUSE<br>
+        MANAGEMENT <span>SYSTEM</span>
+      </h1>
+
       <p>
         Welcome to INGRESS WMS. One integrated portal to support
         warehouse activities, inventory monitoring, PO control,
         and material transaction management.
       </p>
-      <a class="hero-button"
-         href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html"
-         target="_blank" rel="noopener">
-        <span>▣</span> OPEN QR SCANNER <span>→</span>
+
+      <a class="hero-button" href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html" target="_blank" rel="noopener">
+        <span>▣</span>
+        OPEN QR SCANNER
+        <span>→</span>
       </a>
+
     </div>
+
   </section>
 
   <!-- DASHBOARD TITLE -->
   <div class="section-heading">
+
     <div>
       <h2>WAREHOUSE DASHBOARD</h2>
       <p>Access warehouse applications and operational information</p>
     </div>
-    <div class="section-label">MAIN PORTAL</div>
+
+    <div class="section-label">
+      MAIN PORTAL
+    </div>
+
   </div>
 
   <!-- MAIN DASHBOARD -->
   <section class="dashboard-grid">
 
-    <!-- QUICK ACCESS: keep six applications; Vendor KPI stays in top navigation only -->
+    <!-- QUICK ACCESS MENU -->
     <div class="panel">
+
       <div class="panel-header">
         <h3>QUICK ACCESS MENU</h3>
         <span>6 Applications</span>
@@ -311,9 +693,8 @@ body.auth-pending .page{visibility:hidden}
       <div class="menu-list">
 
         <!-- QR SCANNER -->
-        <a class="menu-item"
-           href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html"
-           target="_blank" rel="noopener">
+        <a class="menu-item" href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html" target="_blank" rel="noopener">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="M4 8V5a1 1 0 0 1 1-1h3"/>
@@ -325,15 +706,19 @@ body.auth-pending .page{visibility:hidden}
               <circle cx="18" cy="18" r="2" class="red-fill"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>QR Scanner</strong>
             <small>Material IN / OUT transaction</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
         <!-- LOCAL INVENTORY -->
         <a class="menu-item" href="inventory-local.html">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="m3 8 9-5 9 5-9 5-9-5Z"/>
@@ -343,15 +728,19 @@ body.auth-pending .page{visibility:hidden}
               <circle cx="19" cy="5" r="2" class="red-fill"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>Local Inventory</strong>
             <small>Local stock monitoring</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
         <!-- IMPORT INVENTORY -->
         <a class="menu-item" href="inventory-import.html">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="m3 8 9-5 9 5-9 5-9-5Z"/>
@@ -361,15 +750,19 @@ body.auth-pending .page{visibility:hidden}
               <path d="m9 7 3 3 3-3" class="red"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>Import Inventory</strong>
             <small>Import batch and FIFO stock</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
         <!-- PO CONTROL -->
         <a class="menu-item" href="po-control.html">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
@@ -379,15 +772,19 @@ body.auth-pending .page{visibility:hidden}
               <circle cx="18" cy="19" r="2" class="red-fill"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>Outstanding PO</strong>
             <small>Purchase order monitoring</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
         <!-- INCOMING -->
         <a class="menu-item" href="incoming.html">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="M3 12h12"/>
@@ -397,15 +794,19 @@ body.auth-pending .page{visibility:hidden}
               <circle cx="19" cy="5" r="2" class="red-fill"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>Incoming</strong>
             <small>Material receiving history</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
         <!-- OUTGOING -->
         <a class="menu-item" href="outgoing.html">
+
           <div class="menu-icon">
             <svg viewBox="0 0 24 24">
               <path d="M21 12H9"/>
@@ -415,18 +816,23 @@ body.auth-pending .page{visibility:hidden}
               <circle cx="5" cy="5" r="2" class="red-fill"/>
             </svg>
           </div>
+
           <div class="menu-text">
             <strong>Outgoing</strong>
             <small>Material issue history</small>
           </div>
+
           <div class="menu-arrow">›</div>
+
         </a>
 
       </div>
+
     </div>
 
     <!-- WAREHOUSE MONITORING -->
     <div class="panel">
+
       <div class="panel-header">
         <h3>WAREHOUSE MONITORING</h3>
         <span>Transaction Access</span>
@@ -434,30 +840,39 @@ body.auth-pending .page{visibility:hidden}
 
       <div class="monitor-content">
 
+        <!-- INCOMING -->
         <div class="monitor-card incoming">
+
           <div class="monitor-info">
             <strong>INCOMING MATERIAL</strong>
             <small>Riwayat material masuk</small>
           </div>
+
           <div class="monitor-icon">↓</div>
+
         </div>
 
         <a class="monitor-link" href="incoming.html">
           OPEN INCOMING DASHBOARD →
         </a>
 
+        <!-- OUTGOING -->
         <div class="monitor-card outgoing" style="margin-top:20px;">
+
           <div class="monitor-info">
             <strong>OUTGOING MATERIAL</strong>
             <small>Riwayat material keluar</small>
           </div>
+
           <div class="monitor-icon">↑</div>
+
         </div>
 
         <a class="monitor-link" href="outgoing.html">
           OPEN OUTGOING DASHBOARD →
         </a>
 
+        <!-- INFORMATION -->
         <div class="monitor-note">
           <strong>Information:</strong><br>
           Gunakan halaman Incoming dan Outgoing untuk melihat
@@ -465,209 +880,27 @@ body.auth-pending .page{visibility:hidden}
         </div>
 
       </div>
+
     </div>
 
   </section>
 
   <!-- FOOTER: HOME PAGE ONLY -->
   <footer class="footer">
+
     <div>
       <strong>PT INGRESS INDUSTRIAL INDONESIA</strong>
       <p>INGRESS WMS · Warehouse Management System</p>
     </div>
+
     <div class="footer-right">
       One Portal. Integrated Control.<br>
       Better Warehouse Performance.
     </div>
+
   </footer>
 
 </main>
-
-<script>
-/* =====================================================
-   INGRESS WMS - CENTRAL AUTHENTICATION
-   Login.html returns the session in the URL fragment:
-   #wms_session=...&wms_user=...&wms_role=...
-===================================================== */
-
-const WMS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbxHt3FVgWrAuWSonItcHGSezO3XO60NmrA0jJ0R-T-Z_nIzkiZu0t2JQ5djR2KeHU6D/exec";
-
-const WMS_LOGIN_URL = WMS_SCRIPT_URL + "?page=login";
-
-const WMS_TOKEN_KEY = "INGRESS_WMS_SESSION";
-const WMS_USER_KEY = "INGRESS_WMS_USERNAME";
-const WMS_ROLE_KEY = "INGRESS_WMS_ROLE";
-
-function setAuthMessage(title, message, showSpinner) {
-  document.getElementById("authStatusTitle").textContent = title;
-  document.getElementById("authStatusMessage").textContent = message;
-  document.getElementById("authSpinner").style.display =
-    showSpinner ? "block" : "none";
-}
-
-function hideAuthStatus() {
-  document.getElementById("authStatus").classList.add("hidden");
-  document.body.classList.remove("auth-pending");
-}
-
-function readWMSLoginSession() {
-  if (!window.location.hash || window.location.hash.length < 2) return;
-
-  const params = new URLSearchParams(window.location.hash.substring(1));
-  const token = params.get("wms_session");
-  const username = params.get("wms_user");
-  const role = params.get("wms_role");
-
-  if (token) {
-    localStorage.setItem(WMS_TOKEN_KEY, token);
-    if (username) localStorage.setItem(WMS_USER_KEY, username);
-    if (role) localStorage.setItem(WMS_ROLE_KEY, role);
-
-    // Remove the fragment so the token is not left in the address bar.
-    history.replaceState(
-      null,
-      document.title,
-      window.location.pathname + window.location.search
-    );
-  }
-}
-
-function wmsJsonpRequest(params) {
-  return new Promise(function(resolve, reject) {
-    const callbackName =
-      "wmsCallback_" + Date.now() + "_" +
-      Math.random().toString(36).slice(2);
-
-    const script = document.createElement("script");
-    const query = new URLSearchParams(params).toString();
-    let finished = false;
-
-    const timeout = setTimeout(function() {
-      finish(new Error("Waktu koneksi ke server WMS habis."));
-    }, 15000);
-
-    function finish(error, result) {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timeout);
-      delete window[callbackName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      if (error) reject(error);
-      else resolve(result);
-    }
-
-    window[callbackName] = function(result) {
-      finish(null, result);
-    };
-
-    script.onerror = function() {
-      finish(new Error("Tidak dapat menghubungi server WMS."));
-    };
-
-    params.callback = callbackName;
-    script.src = WMS_SCRIPT_URL + "?" +
-      new URLSearchParams(params).toString();
-
-    document.body.appendChild(script);
-  });
-}
-
-function clearWMSSession() {
-  localStorage.removeItem(WMS_TOKEN_KEY);
-  localStorage.removeItem(WMS_USER_KEY);
-  localStorage.removeItem(WMS_ROLE_KEY);
-}
-
-function redirectToWMSLogin() {
-  window.location.replace(WMS_LOGIN_URL);
-}
-
-function getWMSRoleName(role) {
-  const roles = {
-    ADMIN: "Administrator",
-    WAREHOUSE: "Warehouse",
-    PVD: "PVD",
-    PRODUCTION: "Production"
-  };
-  const key = String(role || "").toUpperCase();
-  return roles[key] || role || "User";
-}
-
-async function verifyWMSSession() {
-  readWMSLoginSession();
-
-  const token = localStorage.getItem(WMS_TOKEN_KEY);
-
-  if (!token) {
-    redirectToWMSLogin();
-    return;
-  }
-
-  try {
-    const result = await wmsJsonpRequest({
-      action: "verify",
-      sessionToken: token
-    });
-
-    // This matches the response returned by the current WMS Code.gs.
-    if (!result || result.ok !== true || result.authenticated !== true) {
-      clearWMSSession();
-      redirectToWMSLogin();
-      return;
-    }
-
-    const username =
-      result.username || localStorage.getItem(WMS_USER_KEY) || "WMS User";
-    const role =
-      result.role || localStorage.getItem(WMS_ROLE_KEY) || "";
-
-    localStorage.setItem(WMS_USER_KEY, username);
-    localStorage.setItem(WMS_ROLE_KEY, role);
-
-    document.getElementById("loggedUsername").textContent = username;
-    document.getElementById("loggedRole").textContent = getWMSRoleName(role);
-
-    hideAuthStatus();
-
-  } catch (error) {
-    console.error("WMS session verification failed:", error);
-
-    // Keep the dashboard hidden when verification cannot be completed.
-    setAuthMessage(
-      "Tidak dapat memverifikasi sesi",
-      "Periksa koneksi internet, lalu muat ulang halaman. Dashboard tetap dikunci sampai sesi berhasil diverifikasi.",
-      false
-    );
-  }
-}
-
-async function logoutWMS() {
-  const token = localStorage.getItem(WMS_TOKEN_KEY);
-  const button = document.getElementById("logoutButton");
-
-  if (!confirm("Apakah kamu yakin ingin logout dari INGRESS WMS?")) return;
-
-  button.disabled = true;
-  button.textContent = "LOGOUT...";
-
-  try {
-    if (token) {
-      await wmsJsonpRequest({
-        action: "logout",
-        sessionToken: token
-      });
-    }
-  } catch (error) {
-    console.warn("Logout server request did not complete:", error);
-  } finally {
-    clearWMSSession();
-    redirectToWMSLogin();
-  }
-}
-
-document.addEventListener("DOMContentLoaded", verifyWMSSession);
-</script>
 
 </body>
 </html>
