@@ -401,12 +401,14 @@ loginForm.addEventListener("submit", function(e) {
 
   loginButton.textContent = "PLEASE WAIT...";
 
-  // REDIRECT
-  setTimeout(function() {
 
-    window.top.location.href = destination;
+// REDIRECT LANGSUNG
+try {
+  window.top.location.href = destination;
+} catch (error) {
+  window.location.href = destination;
+}
 
-  }, 700);
 
 });
 
