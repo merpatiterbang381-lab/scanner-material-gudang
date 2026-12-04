@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>INGRESS | Login Portal</title>
 
 <style>
@@ -12,7 +12,10 @@
   --navy2: #203650;
   --cyan: #00a6c7;
   --red: #bd2634;
+  --red-dark: #971d29;
   --bg: #eef2f6;
+  --text: #203040;
+  --muted: #77869a;
 }
 
 * {
@@ -27,18 +30,26 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #142338, #203650);
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(
+    135deg,
+    var(--navy),
+    var(--navy2)
+  );
 }
+
+/* LOGIN CARD */
 
 .login-card {
   width: 100%;
   max-width: 410px;
   background: white;
-  border-radius: 16px;
+  border-radius: 15px;
   overflow: hidden;
   box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
+
+/* HEADER */
 
 .header {
   background: var(--navy);
@@ -56,10 +67,12 @@ body {
 
 .header p {
   font-size: 11px;
-  color: #a8c4d5;
-  margin-top: 8px;
+  color: #b8c9d8;
+  margin-top: 9px;
   letter-spacing: 1.5px;
 }
+
+/* CONTENT */
 
 .content {
   padding: 30px;
@@ -67,18 +80,20 @@ body {
 
 h2 {
   color: var(--navy);
-  margin-bottom: 8px;
   font-size: 23px;
+  margin-bottom: 8px;
 }
 
 .subtitle {
-  color: #77869a;
+  color: var(--muted);
   font-size: 13px;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
+/* FORM */
+
 .form-group {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 label {
@@ -86,22 +101,25 @@ label {
   color: var(--navy);
   font-size: 13px;
   font-weight: bold;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
-input, select {
+input {
   width: 100%;
-  padding: 13px;
+  padding: 14px;
   border: 1px solid #dce2e9;
   border-radius: 7px;
   font-size: 14px;
   outline: none;
-  background: white;
+  transition: .2s;
 }
 
-input:focus, select:focus {
+input:focus {
   border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,166,199,.10);
 }
+
+/* BUTTON */
 
 button {
   width: 100%;
@@ -110,30 +128,70 @@ button {
   border-radius: 7px;
   background: var(--red);
   color: white;
-  font-weight: bold;
   font-size: 14px;
+  font-weight: bold;
   cursor: pointer;
-  margin-top: 8px;
+  transition: .2s;
 }
 
 button:hover {
-  background: #971d29;
+  background: var(--red-dark);
 }
 
+button:active {
+  transform: scale(.99);
+}
+
+/* MESSAGE */
+
 .message {
-  color: var(--red);
+  display: none;
+  margin-top: 15px;
+  padding: 11px;
+  border-radius: 6px;
   font-size: 12px;
-  margin-top: 12px;
   text-align: center;
 }
+
+.message.error {
+  display: block;
+  background: #fff0f0;
+  color: var(--red);
+  border: 1px solid #f3c5c9;
+}
+
+.message.success {
+  display: block;
+  background: #eaf8f0;
+  color: #217a49;
+  border: 1px solid #bce6cc;
+}
+
+/* FOOTER */
 
 .footer {
   text-align: center;
-  padding: 15px;
+  padding: 16px;
   background: #f5f7fa;
-  color: #77869a;
+  color: var(--muted);
   font-size: 10px;
   letter-spacing: 1px;
+}
+
+/* MOBILE */
+
+@media(max-width:480px) {
+  body {
+    padding: 15px;
+  }
+
+  .content {
+    padding: 25px 22px;
+  }
+
+  .header {
+    padding: 30px 15px;
+  }
 }
 </style>
 </head>
@@ -142,14 +200,17 @@ button:hover {
 
 <div class="login-card">
 
+  <!-- HEADER -->
   <div class="header">
     <div class="logo">INGRESS</div>
     <p>WAREHOUSE MANAGEMENT SYSTEM</p>
   </div>
 
+  <!-- LOGIN CONTENT -->
   <div class="content">
 
     <h2>Welcome Back</h2>
+
     <p class="subtitle">
       Login untuk melanjutkan ke sistem.
     </p>
@@ -157,35 +218,25 @@ button:hover {
     <form id="loginForm">
 
       <div class="form-group">
-        <label>Username</label>
+
+        <label for="username">
+          Username
+        </label>
+
         <input
           type="text"
           id="username"
           placeholder="Masukkan username"
-          required>
+          autocomplete="username"
+          required
+          autofocus
+        >
+
       </div>
 
-      <div class="form-group">
-        <label>Password</label>
-        <input
-          type="password"
-          id="password"
-          placeholder="Masukkan password"
-          required>
-      </div>
-
-      <div class="form-group">
-        <label>Login As</label>
-        <select id="role" required>
-          <option value="">Pilih Role</option>
-          <option value="admin">Admin</option>
-          <option value="pvd">PVD</option>
-          <option value="warehouse">Warehouse</option>
-          <option value="production">Production</option>
-        </select>
-      </div>
-
-      <button type="submit">SIGN IN</button>
+      <button type="submit" id="loginButton">
+        SIGN IN
+      </button>
 
       <div class="message" id="message"></div>
 
@@ -193,56 +244,188 @@ button:hover {
 
   </div>
 
+  <!-- FOOTER -->
   <div class="footer">
     PT INGRESS INDUSTRIAL INDONESIA
   </div>
 
 </div>
 
+
 <script>
+
+/* =====================================
+   1. TUJUAN HALAMAN
+===================================== */
+
 const WMS_URL =
 "https://sites.google.com/view/ingress-wms/home";
 
 const SHOP_URL =
 "https://sites.google.com/view/ingress-wms/home/warehouse-shop";
 
-document.getElementById("loginForm")
-.addEventListener("submit", function(e) {
+
+/* =====================================
+   2. DATABASE USERNAME
+
+   FORMAT:
+   "username": "role"
+
+   ROLE:
+   admin
+   pvd
+   warehouse
+   production
+===================================== */
+
+const USERS = {
+
+  // ADMIN
+  "admin01": "admin",
+  "admin02": "admin",
+
+  // PVD
+  "managerpvd": "pvd",
+  "pvd01": "pvd",
+
+  // WAREHOUSE
+  "warehouse01": "warehouse",
+  "warehouse02": "warehouse",
+  "operator01": "warehouse",
+
+  // PRODUCTION
+  "production01": "production",
+  "production02": "production"
+
+};
+
+
+/* =====================================
+   3. PROSES LOGIN
+===================================== */
+
+const loginForm = document.getElementById("loginForm");
+
+const usernameInput = document.getElementById("username");
+
+const message = document.getElementById("message");
+
+const loginButton = document.getElementById("loginButton");
+
+
+loginForm.addEventListener("submit", function(e) {
 
   e.preventDefault();
 
-  const username =
-    document.getElementById("username").value.trim();
+  const username = usernameInput.value
+    .trim()
+    .toLowerCase();
 
-  const password =
-    document.getElementById("password").value.trim();
+  message.className = "message";
+  message.textContent = "";
 
-  const role =
-    document.getElementById("role").value;
+  // CEK USERNAME KOSONG
+  if (!username) {
 
-  const message =
-    document.getElementById("message");
+    showError("Silakan masukkan username.");
 
-  if (!username || !password || !role) {
-    message.textContent = "Lengkapi semua data login.";
     return;
+
   }
 
+  // CEK DATABASE
+  const role = USERS[username];
+
+  if (!role) {
+
+    showError("Username tidak terdaftar. Silakan hubungi Admin.");
+
+    return;
+
+  }
+
+  // TENTUKAN TUJUAN
   let destination = "";
 
-  if (["admin", "pvd", "warehouse"].includes(role)) {
+  if (
+    role === "admin" ||
+    role === "pvd" ||
+    role === "warehouse"
+  ) {
+
     destination = WMS_URL;
+
   }
 
-  if (role === "production") {
+  else if (role === "production") {
+
     destination = SHOP_URL;
+
   }
 
-  if (destination) {
-    window.top.location.href = destination;
+  else {
+
+    showError("Role pengguna tidak valid.");
+
+    return;
+
   }
+
+  // TAMPILKAN STATUS
+  message.className = "message success";
+
+  message.textContent =
+    "Login berhasil. Mengarahkan ke sistem...";
+
+  loginButton.disabled = true;
+
+  loginButton.textContent = "PLEASE WAIT...";
+
+  // REDIRECT
+  setTimeout(function() {
+
+    try {
+
+      window.top.location.href = destination;
+
+    } catch (error) {
+
+      window.location.href = destination;
+
+    }
+
+  }, 500);
 
 });
+
+
+/* =====================================
+   4. PESAN ERROR
+===================================== */
+
+function showError(text) {
+
+  message.className = "message error";
+
+  message.textContent = text;
+
+  usernameInput.focus();
+
+}
+
+
+/* =====================================
+   5. RESET PESAN SAAT MENGETIK
+===================================== */
+
+usernameInput.addEventListener("input", function() {
+
+  message.className = "message";
+
+  message.textContent = "";
+
+});
+
 </script>
 
 </body>
