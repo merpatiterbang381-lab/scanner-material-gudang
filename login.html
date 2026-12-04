@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>INGRESS | Login Portal</title>
 
 <style>
@@ -13,8 +12,6 @@
   --cyan: #00a6c7;
   --red: #bd2634;
   --red-dark: #971d29;
-  --bg: #eef2f6;
-  --text: #203040;
   --muted: #77869a;
 }
 
@@ -30,15 +27,9 @@ body {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(
-    135deg,
-    var(--navy),
-    var(--navy2)
-  );
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
 }
-
-/* LOGIN CARD */
 
 .login-card {
   width: 100%;
@@ -48,8 +39,6 @@ body {
   overflow: hidden;
   box-shadow: 0 20px 50px rgba(0,0,0,.25);
 }
-
-/* HEADER */
 
 .header {
   background: var(--navy);
@@ -72,8 +61,6 @@ body {
   letter-spacing: 1.5px;
 }
 
-/* CONTENT */
-
 .content {
   padding: 30px;
 }
@@ -87,13 +74,11 @@ h2 {
 .subtitle {
   color: var(--muted);
   font-size: 13px;
-  margin-bottom: 28px;
+  margin-bottom: 27px;
 }
 
-/* FORM */
-
 .form-group {
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 label {
@@ -111,7 +96,6 @@ input {
   border-radius: 7px;
   font-size: 14px;
   outline: none;
-  transition: .2s;
 }
 
 input:focus {
@@ -119,9 +103,29 @@ input:focus {
   box-shadow: 0 0 0 3px rgba(0,166,199,.10);
 }
 
-/* BUTTON */
+.password-wrap {
+  position: relative;
+}
 
-button {
+.password-wrap input {
+  padding-right: 65px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  width: auto;
+  padding: 5px;
+}
+
+button.sign-in {
   width: 100%;
   padding: 14px;
   border: none;
@@ -131,18 +135,17 @@ button {
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  transition: .2s;
+  margin-top: 5px;
 }
 
-button:hover {
+button.sign-in:hover {
   background: var(--red-dark);
 }
 
-button:active {
-  transform: scale(.99);
+button:disabled {
+  opacity: .6;
+  cursor: wait;
 }
-
-/* MESSAGE */
 
 .message {
   display: none;
@@ -157,17 +160,13 @@ button:active {
   display: block;
   background: #fff0f0;
   color: var(--red);
-  border: 1px solid #f3c5c9;
 }
 
 .message.success {
   display: block;
   background: #eaf8f0;
   color: #217a49;
-  border: 1px solid #bce6cc;
 }
-
-/* FOOTER */
 
 .footer {
   text-align: center;
@@ -178,19 +177,9 @@ button:active {
   letter-spacing: 1px;
 }
 
-/* MOBILE */
-
 @media(max-width:480px) {
-  body {
-    padding: 15px;
-  }
-
   .content {
     padding: 25px 22px;
-  }
-
-  .header {
-    padding: 30px 15px;
   }
 }
 </style>
@@ -200,41 +189,52 @@ button:active {
 
 <div class="login-card">
 
-  <!-- HEADER -->
   <div class="header">
     <div class="logo">INGRESS</div>
     <p>WAREHOUSE MANAGEMENT SYSTEM</p>
   </div>
 
-  <!-- LOGIN CONTENT -->
   <div class="content">
 
     <h2>Welcome Back</h2>
 
     <p class="subtitle">
-      Login untuk melanjutkan ke sistem.
+      Silakan login untuk melanjutkan ke sistem.
     </p>
 
     <form id="loginForm">
 
       <div class="form-group">
-
-        <label for="username">
-          Username
-        </label>
-
+        <label for="username">Username</label>
         <input
           type="text"
           id="username"
           placeholder="Masukkan username"
           autocomplete="username"
-          required
-          autofocus
-        >
-
+          required>
       </div>
 
-      <button type="submit" id="loginButton">
+      <div class="form-group">
+        <label for="password">Password</label>
+
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            required>
+
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePassword">
+            SHOW
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="sign-in" id="loginButton">
         SIGN IN
       </button>
 
@@ -244,13 +244,11 @@ button:active {
 
   </div>
 
-  <!-- FOOTER -->
   <div class="footer">
     PT INGRESS INDUSTRIAL INDONESIA
   </div>
 
 </div>
-
 
 <script>
 
@@ -266,52 +264,81 @@ const SHOP_URL =
 
 
 /* =====================================
-   2. DATABASE USERNAME
+   2. DATABASE USERS
 
    FORMAT:
-   "username": "role"
-
-   ROLE:
-   admin
-   pvd
-   warehouse
-   production
+   "username": {
+      password: "password",
+      role: "role"
+   }
 ===================================== */
 
 const USERS = {
 
   // ADMIN
-  "admin01": "admin",
-  "admin02": "admin",
+  "Admin": {
+    password: "YSF0509",
+    role: "admin"
+  },
 
   // PVD
-  "managerpvd": "pvd",
-  "pvd01": "pvd",
+  "pvd01": {
+    password: "PVD123",
+    role: "pvd"
+  },
 
   // WAREHOUSE
-  "warehouse01": "warehouse",
-  "warehouse02": "warehouse",
-  "operator01": "warehouse",
+  "wh01": {
+    password: "WH123",
+    role: "warehouse"
+  },
 
   // PRODUCTION
-  "production01": "production",
-  "production02": "production"
+  "prod01": {
+    password: "PDN123",
+    role: "production"
+  }
 
 };
 
 
 /* =====================================
-   3. PROSES LOGIN
+   3. ELEMEN LOGIN
 ===================================== */
 
 const loginForm = document.getElementById("loginForm");
 
 const usernameInput = document.getElementById("username");
 
+const passwordInput = document.getElementById("password");
+
 const message = document.getElementById("message");
 
 const loginButton = document.getElementById("loginButton");
 
+
+/* =====================================
+   4. SHOW / HIDE PASSWORD
+===================================== */
+
+document.getElementById("togglePassword")
+.addEventListener("click", function() {
+
+  const isPassword =
+    passwordInput.type === "password";
+
+  passwordInput.type =
+    isPassword ? "text" : "password";
+
+  this.textContent =
+    isPassword ? "HIDE" : "SHOW";
+
+});
+
+
+/* =====================================
+   5. PROSES LOGIN
+===================================== */
 
 loginForm.addEventListener("submit", function(e) {
 
@@ -321,61 +348,54 @@ loginForm.addEventListener("submit", function(e) {
     .trim()
     .toLowerCase();
 
+  const password = passwordInput.value;
+
   message.className = "message";
   message.textContent = "";
 
-  // CEK USERNAME KOSONG
-  if (!username) {
+  // CEK USERNAME
+  const user = USERS[username];
 
-    showError("Silakan masukkan username.");
-
+  if (!user) {
+    showError("Username tidak terdaftar.");
     return;
-
   }
 
-  // CEK DATABASE
-  const role = USERS[username];
-
-  if (!role) {
-
-    showError("Username tidak terdaftar. Silakan hubungi Admin.");
-
+  // CEK PASSWORD
+  if (user.password !== password) {
+    showError("Password yang kamu masukkan salah.");
     return;
-
   }
 
-  // TENTUKAN TUJUAN
+  // TENTUKAN HALAMAN
   let destination = "";
 
-  if (
-    role === "admin" ||
-    role === "pvd" ||
-    role === "warehouse"
-  ) {
+  switch(user.role) {
 
-    destination = WMS_URL;
+    case "admin":
+    case "pvd":
+    case "warehouse":
 
-  }
+      destination = WMS_URL;
+      break;
 
-  else if (role === "production") {
+    case "production":
 
-    destination = SHOP_URL;
+      destination = SHOP_URL;
+      break;
 
-  }
+    default:
 
-  else {
-
-    showError("Role pengguna tidak valid.");
-
-    return;
+      showError("Role pengguna tidak valid.");
+      return;
 
   }
 
-  // TAMPILKAN STATUS
+  // LOGIN BERHASIL
   message.className = "message success";
 
   message.textContent =
-    "Login berhasil. Mengarahkan ke sistem...";
+    "Login berhasil. Mengarahkan ke halaman...";
 
   loginButton.disabled = true;
 
@@ -384,23 +404,15 @@ loginForm.addEventListener("submit", function(e) {
   // REDIRECT
   setTimeout(function() {
 
-    try {
+    window.top.location.href = destination;
 
-      window.top.location.href = destination;
-
-    } catch (error) {
-
-      window.location.href = destination;
-
-    }
-
-  }, 500);
+  }, 700);
 
 });
 
 
 /* =====================================
-   4. PESAN ERROR
+   6. PESAN ERROR
 ===================================== */
 
 function showError(text) {
@@ -409,22 +421,23 @@ function showError(text) {
 
   message.textContent = text;
 
-  usernameInput.focus();
-
 }
 
 
 /* =====================================
-   5. RESET PESAN SAAT MENGETIK
+   7. RESET PESAN
 ===================================== */
 
-usernameInput.addEventListener("input", function() {
+usernameInput.addEventListener("input", resetMessage);
+passwordInput.addEventListener("input", resetMessage);
+
+function resetMessage() {
 
   message.className = "message";
 
   message.textContent = "";
 
-});
+}
 
 </script>
 
