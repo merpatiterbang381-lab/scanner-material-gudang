@@ -379,6 +379,7 @@ const USERS = {
 };
 
 
+
 /* =====================================
    2. TUJUAN HALAMAN
 ===================================== */
@@ -389,6 +390,8 @@ const WMS_URL =
 const SHOP_URL =
   "https://sites.google.com/view/ingress-wms/home/warehouse-shop";
 
+const WAREHOUSE_URL =
+  "https://sites.google.com/view/ingress-wms/home/warehouse-user";
 
 /* =====================================
    3. ELEMEN HALAMAN
@@ -447,8 +450,10 @@ function showMessage(text, type) {
 }
 
 
+
 /* =====================================
    6. REDIRECT BERDASARKAN ROLE
+   SEMUA TETAP DI TAB YANG SAMA
 ===================================== */
 
 function redirectByRole(role) {
@@ -457,13 +462,20 @@ function redirectByRole(role) {
 
   if (
     role === "admin" ||
-    role === "pvd" ||
-    role === "warehouse"
+    role === "pvd"
   ) {
 
     destination = WMS_URL;
 
-  } else if (role === "production") {
+  }
+
+  else if (role === "warehouse") {
+
+    destination = WAREHOUSE_URL;
+
+  }
+
+  else if (role === "production") {
 
     destination = SHOP_URL;
 
@@ -488,69 +500,10 @@ function redirectByRole(role) {
     "success"
   );
 
-  /*
-    Membuka tab baru secara langsung
-    dari proses klik tombol LOGIN.
-  */
+  loginButton.textContent = "MEMBUKA HALAMAN...";
 
-  let newTab = null;
-
-  try {
-
-    newTab = window.open(
-      destination,
-      "_blank"
-    );
-
-  } catch (error) {
-
-    newTab = null;
-
-  }
-
-  if (newTab) {
-
-    try {
-      newTab.opener = null;
-    } catch (error) {}
-
-    messageBox.appendChild(
-      document.createElement("br")
-    );
-
-    const note = document.createElement("div");
-    note.textContent =
-      "Halaman tujuan sudah diminta untuk dibuka di tab baru.";
-
-    messageBox.appendChild(note);
-
-    loginButton.textContent = "BERHASIL";
-
-  } else {
-
-    /*
-      Jika pop-up diblokir,
-      tampilkan link yang bisa diklik manual.
-    */
-
-    showMessage(
-      "Login berhasil, tetapi browser memblokir pop-up. Klik link di bawah untuk melanjutkan.",
-      "success"
-    );
-
-    const link = document.createElement("a");
-
-    link.href = destination;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = "BUKA HALAMAN TUJUAN";
-
-    messageBox.appendChild(link);
-
-    loginButton.disabled = false;
-    loginButton.textContent = "LOGIN";
-
-  }
+  // Membuka tujuan di tab yang sama
+  window.location.href = destination;
 
 }
 
