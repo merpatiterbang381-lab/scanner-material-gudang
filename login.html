@@ -464,21 +464,15 @@ function redirectByRole(role) {
     role === "admin" ||
     role === "pvd"
   ) {
-
     destination = WMS_URL;
-
   }
 
   else if (role === "warehouse") {
-
     destination = WAREHOUSE_URL;
-
   }
 
   else if (role === "production") {
-
     destination = SHOP_URL;
-
   }
 
   if (!destination) {
@@ -492,20 +486,33 @@ function redirectByRole(role) {
     loginButton.textContent = "LOGIN";
 
     return;
-
   }
 
   showMessage(
-    "Login berhasil. Sedang membuka halaman tujuan...",
+    "Login berhasil. Membuka halaman tujuan...",
     "success"
   );
 
   loginButton.textContent = "MEMBUKA HALAMAN...";
 
-  // Membuka tujuan di tab yang sama
- window.open(destination, "_blank");
+  try {
 
+    // Mencoba membuka tujuan di tab utama
+    window.top.location.assign(destination);
+
+  } catch (error) {
+
+    showMessage(
+      "Browser membatasi perpindahan halaman. Silakan buka login secara langsung.",
+      "error"
+    );
+
+    loginButton.disabled = false;
+    loginButton.textContent = "LOGIN";
+
+  }
 }
+
 
 
 /* =====================================
