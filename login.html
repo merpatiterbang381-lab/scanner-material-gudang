@@ -456,35 +456,25 @@ function showMessage(text, type) {
    SEMUA TETAP DI TAB YANG SAMA
 ===================================== */
 
+
 function redirectByRole(role) {
 
   let destination = "";
 
-  if (
-    role === "admin" ||
-    role === "pvd"
-  ) {
+  if (role === "admin" || role === "pvd") {
     destination = WMS_URL;
   }
-
   else if (role === "warehouse") {
     destination = WAREHOUSE_URL;
   }
-
   else if (role === "production") {
     destination = SHOP_URL;
   }
 
   if (!destination) {
-
-    showMessage(
-      "Role akun tidak dikenali.",
-      "error"
-    );
-
+    showMessage("Role akun tidak dikenali.", "error");
     loginButton.disabled = false;
     loginButton.textContent = "LOGIN";
-
     return;
   }
 
@@ -497,13 +487,12 @@ function redirectByRole(role) {
 
   try {
 
-    // Mencoba membuka tujuan di tab utama
-    window.top.location.assign(destination);
+    window.parent.location.href = destination;
 
   } catch (error) {
 
     showMessage(
-      "Browser membatasi perpindahan halaman. Silakan buka login secara langsung.",
+      "Navigasi dibatasi oleh browser. Silakan coba kembali.",
       "error"
     );
 
@@ -512,7 +501,6 @@ function redirectByRole(role) {
 
   }
 }
-
 
 
 /* =====================================
