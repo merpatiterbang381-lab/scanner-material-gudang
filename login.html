@@ -558,11 +558,24 @@ document.body.appendChild(responseFrame);
 
 window.addEventListener("message", function(event) {
 
-  if (event.source !== responseFrame.contentWindow) {
+  const trustedOrigin =
+    event.origin === "https://script.google.com" ||
+    /\.googleusercontent\.com$/.test(
+      new URL(event.origin).hostname
+    );
+
+  if (!trustedOrigin) {
     return;
   }
 
   const data = event.data;
+
+  if (
+    !data ||
+    data.type !== "INGRESS_WMS_LOGIN_RESULT"
+  ) {
+    return;
+  }
 
   if (
     !data ||
