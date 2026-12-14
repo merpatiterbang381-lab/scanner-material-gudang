@@ -260,7 +260,7 @@ a {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1fr 1.05fr;
   gap: 18px;
   align-items: stretch;
 }
@@ -496,6 +496,130 @@ a {
   text-align: right;
 }
 
+
+/* ================= IMPORT HARDWARE STOCK ================= */
+
+.hardware-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(20,35,56,.035);
+  margin-bottom: 0;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.hardware-panel-header {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.hardware-panel-header h3 {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hardware-panel-header p {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.hardware-status {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: left;
+}
+
+.hardware-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hardware-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.hardware-table th {
+  background: #f5f8fb;
+  overflow-wrap: anywhere;
+  color: #64758a;
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: .4px;
+  padding: 13px 18px;
+  white-space: nowrap;
+}
+
+.hardware-table td {
+  padding: 13px 10px;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #edf1f5;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hardware-table td:first-child {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.hardware-number {
+  font-weight: 800;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.hardware-dos {
+  display: inline-block;
+  background: #eaf7fa;
+  color: #087f98;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hardware-runoff {
+  font-weight: 750;
+  color: var(--red);
+}
+
+.hardware-message {
+  padding: 18px 20px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.hardware-refresh {
+  color: var(--cyan);
+  font-weight: 750;
+}
+
+@media (max-width: 650px) {
+  .hardware-panel-header {
+    align-items: flex-start;
+    padding: 15px;
+  }
+  .hardware-status {
+    text-align: left;
+  }
+  .hardware-table th,
+  .hardware-table td {
+    padding: 12px 13px;
+  }
+}
+
 /* ================= RESPONSIVE ================= */
 
 @media (max-width: 950px) {
@@ -655,15 +779,11 @@ a {
         and material transaction management.
       </p>
 
-      <a class="hero-button" href="https://merpatiterbang381-lab.github.io/scanner-material-gudang/index.html" target="_blank" rel="noopener">
-        <span>▣</span>
-        OPEN QR SCANNER
-        <span>→</span>
-      </a>
 
     </div>
 
   </section>
+
 
   <!-- DASHBOARD TITLE -->
   <div class="section-heading">
@@ -830,58 +950,32 @@ a {
 
     </div>
 
-    <!-- WAREHOUSE MONITORING -->
-    <div class="panel">
-
-      <div class="panel-header">
-        <h3>WAREHOUSE MONITORING</h3>
-        <span>Transaction Access</span>
+    <!-- IMPORT HARDWARE STOCK MONITOR -->
+    <section class="hardware-panel" aria-label="Import Hardware Stock Monitor">
+      <div class="hardware-panel-header">
+        <div>
+          <h3>IMPORT HARDWARE STOCK MONITOR</h3>
+          <p>Monitoring stock, Day of Stock, dan estimasi Run Off Date untuk 4 Part Number.</p>
+        </div>
+        <div class="hardware-status" id="hardwareStatus">Memuat data dari Import Stock Batch...</div>
       </div>
 
-      <div class="monitor-content">
-
-        <!-- INCOMING -->
-        <div class="monitor-card incoming">
-
-          <div class="monitor-info">
-            <strong>INCOMING MATERIAL</strong>
-            <small>Riwayat material masuk</small>
-          </div>
-
-          <div class="monitor-icon">↓</div>
-
-        </div>
-
-        <a class="monitor-link" href="incoming.html">
-          OPEN INCOMING DASHBOARD →
-        </a>
-
-        <!-- OUTGOING -->
-        <div class="monitor-card outgoing" style="margin-top:20px;">
-
-          <div class="monitor-info">
-            <strong>OUTGOING MATERIAL</strong>
-            <small>Riwayat material keluar</small>
-          </div>
-
-          <div class="monitor-icon">↑</div>
-
-        </div>
-
-        <a class="monitor-link" href="outgoing.html">
-          OPEN OUTGOING DASHBOARD →
-        </a>
-
-        <!-- INFORMATION -->
-        <div class="monitor-note">
-          <strong>Information:</strong><br>
-          Gunakan halaman Incoming dan Outgoing untuk melihat
-          detail transaksi material berdasarkan tanggal dan sumber stock.
-        </div>
-
+      <div class="hardware-table-wrap">
+        <table class="hardware-table">
+          <thead>
+            <tr>
+              <th>PART NUMBER</th>
+              <th>TOTAL STOCK (PCS)</th>
+              <th>DAY OF STOCK</th>
+              <th>RUN OFF DATE</th>
+            </tr>
+          </thead>
+          <tbody id="hardwareTableBody">
+            <tr><td colspan="4" class="hardware-message">Menghubungkan ke data WMS...</td></tr>
+          </tbody>
+        </table>
       </div>
-
-    </div>
+    </section>
 
   </section>
 
@@ -901,6 +995,91 @@ a {
   </footer>
 
 </main>
+
+
+<script>
+(function () {
+  "use strict";
+
+  // Endpoint Home Hardware yang sudah ditambahkan ke Code.gs.
+  const HOME_HARDWARE_API =
+    "https://script.google.com/macros/s/AKfycbxHt3FVgWrAuWSonItcHGSezO3XO60NmrA0jJ0R-T-Z_nIzkiZu0t2JQ5djR2KeHU6D/exec";
+
+  const body = document.getElementById("hardwareTableBody");
+  const status = document.getElementById("hardwareStatus");
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char];
+    });
+  }
+
+  function formatNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number)
+      ? number.toLocaleString("id-ID", { maximumFractionDigits: 2 })
+      : "0";
+  }
+
+  function formatDate(value) {
+    if (!value) return "-";
+    const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) return match[3] + "/" + match[2] + "/" + match[1];
+    return String(value);
+  }
+
+  window.receiveHomeHardware = function (data) {
+    if (!data || data.ok !== true || !Array.isArray(data.items)) {
+      body.innerHTML = '<tr><td colspan="4" class="hardware-message">Data Hardware belum dapat dimuat. Periksa respons API Home Hardware.</td></tr>';
+      status.textContent = "Gagal memuat data";
+      return;
+    }
+
+    if (data.items.length === 0) {
+      body.innerHTML = '<tr><td colspan="4" class="hardware-message">Belum ada data untuk Part Number yang dipantau.</td></tr>';
+      status.textContent = "Data kosong";
+      return;
+    }
+
+    body.innerHTML = data.items.map(function (item) {
+      return '<tr>' +
+        '<td>' + escapeHtml(item.partNumber || "-") + '</td>' +
+        '<td class="hardware-number">' + formatNumber(item.totalStock) + '</td>' +
+        '<td><span class="hardware-dos">' + formatNumber(item.dayOfStock) + ' hari</span></td>' +
+        '<td class="hardware-runoff">' + formatDate(item.runOffDate) + '</td>' +
+        '</tr>';
+    }).join("");
+
+    const updated = data.updatedAt
+      ? new Date(data.updatedAt).toLocaleString("id-ID")
+      : "berhasil";
+    status.innerHTML = 'Data diperbarui: <span class="hardware-refresh">' +
+      escapeHtml(updated) + '</span>';
+  };
+
+  function loadHardwareData() {
+    const callbackName = "receiveHomeHardware";
+    const script = document.createElement("script");
+    script.src = HOME_HARDWARE_API +
+      "?action=homehardware&callback=" + callbackName +
+      "&_=" + Date.now();
+    script.onerror = function () {
+      body.innerHTML = '<tr><td colspan="4" class="hardware-message">Koneksi ke API gagal. Pastikan URL Web App masih aktif dan deployment sudah diperbarui.</td></tr>';
+      status.textContent = "Koneksi API gagal";
+      script.remove();
+    };
+    document.head.appendChild(script);
+  }
+
+  loadHardwareData();
+})();
+</script>
 
 </body>
 </html>
