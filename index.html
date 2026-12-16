@@ -588,8 +588,8 @@ document.querySelectorAll(
  * VISIBILITY FIELD
  ************************************************************/
 
-function updateSuratJalanVisibility() {
 
+function updateSuratJalanVisibility() {
   const source = document.getElementById("source").value;
 
   const transactionType = document.querySelector(
@@ -601,15 +601,23 @@ function updateSuratJalanVisibility() {
 
   const isOut = transactionType === "OUT";
 
-  // Nomor Surat Jalan hanya untuk LOCAL IN
   document.getElementById("suratJalanField").style.display =
     isLocalIn ? "block" : "none";
 
   document.getElementById("suratJalan").required = isLocalIn;
 
-  // Request ID untuk LOCAL OUT dan IMPORT OUT
   document.getElementById("requestIdField").style.display =
     isOut ? "block" : "none";
+
+  const finishButton =
+    document.getElementById("finishReceivingButton");
+
+  finishButton.style.display =
+    (isLocalIn || isOut) ? "block" : "none";
+
+  finishButton.textContent = isLocalIn
+    ? "SELESAI PENERIMAAN / GANTI SURAT JALAN"
+    : "AKHIRI TRANSAKSI OUT / GANTI MRIN";
 }
 
 
@@ -617,28 +625,50 @@ function updateSuratJalanVisibility() {
  * FINISH RECEIVING
  ************************************************************/
 
-function finishReceiving() {
 
-  const field = document.getElementById("suratJalan");
+function finishReceiving() {
+  const source = document.getElementById("source").value;
+
+  const transactionType = document.querySelector(
+    'input[name="transactionType"]:checked'
+  ).value;
+
+  const isLocalIn =
+    source === "LOCAL" && transactionType === "IN";
+
+  const field = document.getElementById(
+    isLocalIn ? "suratJalan" : "requestId"
+  );
+
   const current = field.value.trim();
 
   if (!current) {
-    showStatus("Tidak ada Nomor Surat Jalan aktif.", "info");
+    showStatus(
+      isLocalIn
+        ? "Tidak ada Nomor Surat Jalan aktif."
+        : "Tidak ada Material Request ID aktif.",
+      "info"
+    );
     return;
   }
 
+  const label = isLocalIn
+    ? "Nomor Surat Jalan "
+    : "Material Request ID ";
+
   if (!confirm(
-    "Akhiri penerimaan untuk SJ " + current +
-    "? Nomor SJ akan dikosongkan untuk penerimaan berikutnya."
+    "Akhiri transaksi dengan " + label + current +
+    "?\n\nData transaksi yang sudah tersimpan tidak akan dihapus."
   )) return;
 
-  field.value = "";
+  document.getElementById("suratJalan").value = "";
+  document.getElementById("requestId").value = "";
   document.getElementById("partNumber").value = "";
   document.getElementById("quantity").value = "";
 
   showStatus(
-    "Penerimaan SJ " + current +
-    " telah diakhiri. Silakan masukkan nomor SJ berikutnya.",
+    label + current +
+    " telah diakhiri. Silakan masukkan nomor baru untuk transaksi berikutnya.",
     "success"
   );
 }
@@ -1041,13 +1071,12 @@ window.receiveScanResult = function(result) {
     showStatus(message, "success");
 
 
-    // KOSONGKAN DATA MATERIAL SETELAH BERHASIL
-    // Nomor SJ dan operator tetap dipertahankan.
+   // KOSONGKAN DATA MATERIAL SETELAH BERHASIL
+// Nomor SJ dan Request ID tetap dipertahankan.
 
-    document.getElementById("partNumber").value = "";
-    document.getElementById("quantity").value = "";
-    document.getElementById("requestId").value = "";
-
+document.getElementById("partNumber").value = "";
+document.getElementById("quantity").value = "";
+    
     document.getElementById("partNumber").focus();
 
   } else {
