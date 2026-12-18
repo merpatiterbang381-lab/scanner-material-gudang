@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142338">
-<title>Rundown Stock & MRP | INGRESS WMS</title>
+<title>Rundown Stock &amp; MRP | INGRESS WMS</title>
 <style>
 :root{--navy:#142338;--navy2:#203650;--cyan:#087f9b;--red:#bd2634;--bg:#eef2f6;--line:#e2e8ef;--muted:#718096;--text:#243447}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
@@ -13,40 +12,31 @@
 .brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:9px;background:#00a6c7;display:grid;place-items:center;font-weight:800}
 .eyebrow{font-size:10px;letter-spacing:1.7px;opacity:.8;font-weight:bold}h1{font-size:clamp(20px,3vw,27px);margin:5px 0}.sub{font-size:11px;opacity:.78}
 .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.updated{font-size:10px;opacity:.8}
-button{border:0;border-radius:7px;padding:10px 14px;background:#00a6c7;color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}
+button{border:0;border-radius:7px;padding:10px 14px;background:#00a6c7;color:white;font-weight:bold;cursor:pointer;font-size:12px}button:disabled{opacity:.55;cursor:wait}
 main{max-width:1500px;margin:20px auto;padding:0 14px 30px}
-.status{display:none;padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:13px}.status.show{display:block}
-.info{background:#e5f5fa;color:#15536a}.ok{background:#e7f5ee;color:#176344}.error{background:#fdebed;color:#8f1d29}
+.status{display:none;padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:13px}.status.show{display:block}.info{background:#e5f5fa;color:#15536a}.ok{background:#e7f5ee;color:#176344}.error{background:#fdebed;color:#8f1d29}
 .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .metric,.panel{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #1423380a}
 .metric{padding:13px 15px}.metric-label{font-size:10px;color:var(--muted);font-weight:bold}.metric-value{font-size:23px;font-weight:800;color:var(--navy);margin-top:6px}.metric-value.red{color:var(--red)}.metric-note{font-size:10px;color:var(--muted);margin-top:3px}
 .panel{overflow:hidden}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .panel-title{font-size:14px;font-weight:800;color:var(--navy)}.panel-desc{font-size:10px;color:var(--muted);margin-top:4px}
-.controls{display:flex;gap:8px;flex-wrap:wrap}input,select{border:1px solid #d5dee7;border-radius:7px;padding:9px 10px;font-size:12px;min-width:190px;max-width:100%;background:#fff;color:var(--text)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{border:1px solid #d5dee7;border-radius:7px;padding:9px 10px;font-size:12px;min-width:170px;max-width:100%;background:#fff;color:var(--text)}
 .stock-strip{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:8px;padding:12px 15px;background:#f8fafc;border-bottom:1px solid var(--line)}
 .stock-item{background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 10px}.stock-label{font-size:9px;color:var(--muted);font-weight:bold}.stock-value{font-size:15px;color:var(--navy);font-weight:800;margin-top:5px}
-.table-wrap{overflow:auto;max-width:100%}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
+.table-wrap{overflow:auto;max-width:100%}table{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
 th,td{padding:9px 11px;border-right:1px solid #e9eef3;border-bottom:1px solid #e9eef3;text-align:center;white-space:nowrap}
-thead th{background:var(--navy);color:#fff;font-weight:bold;position:sticky;top:0;z-index:2}
-thead th:first-child{min-width:135px;text-align:left}
-thead th.date{min-width:72px;background:#087f9b}
+thead th{background:var(--navy);color:#fff;font-weight:bold;position:sticky;top:0;z-index:2}thead th:first-child{min-width:135px;text-align:left}thead th.date{min-width:72px;background:var(--cyan)}
 tbody th{background:#f1f5f9;text-align:left;color:var(--navy);font-weight:700;position:sticky;left:0;z-index:1;min-width:135px}
-tbody tr:nth-child(3) th{background:#e8edf3}
-tbody td{background:#fff;font-variant-numeric:tabular-nums}
-tbody tr:nth-child(3) td{font-weight:800}
-.negative{color:#bd2634!important;background:#fff0f1!important;font-weight:800}
-.zero{color:#8793a1}
-.empty{padding:28px;text-align:center;color:var(--muted)}
-.note{padding:10px 15px;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:15px}
+tbody tr:nth-child(3) th{background:#e8edf3}tbody td{background:#fff;font-variant-numeric:tabular-nums}tbody tr:nth-child(3) td{font-weight:800}
+.negative{color:#bd2634!important;background:#fff0f1!important;font-weight:800}.zero{color:#8793a1}.empty{padding:28px;text-align:center;color:var(--muted)}
+.note{padding:10px 15px;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}footer{text-align:center;color:var(--muted);font-size:10px;padding:15px}
 @media(max-width:760px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.stock-item:last-child{grid-column:span 2}}
-@media(max-width:480px){.metric{padding:11px}.metric-value{font-size:20px}.panel-head{align-items:stretch}.controls,input,select{width:100%;min-width:0}.actions{width:100%;justify-content:space-between}}
+@media(max-width:480px){.metric{padding:11px}.metric-value{font-size:20px}.panel-head{align-items:stretch}.controls,.controls input,.controls select,.controls button{width:100%;min-width:0}.actions{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="top-inner">
- <div class="brand"><div><div class="eyebrow">WAREHOUSE DIGITAL SYSTEM</div><h1>Rundown Stock &amp; MRP</h1><div class="sub">Material Planning &amp; Stock Monitoring · PT Ingress Industrial Indonesia</div></div></div>
+ <div class="brand"><div class="mark">IW</div><div><div class="eyebrow">WAREHOUSE DIGITAL SYSTEM</div><h1>Rundown Stock &amp; MRP</h1><div class="sub">Material Planning &amp; Stock Monitoring · PT Ingress Industrial Indonesia</div></div></div>
  <div class="actions"><span class="updated" id="updatedAt">Memuat data...</span><button id="refreshBtn" onclick="loadData()">↻ Refresh Data</button></div>
 </div></header>
 <main>
@@ -59,59 +49,75 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:15px}
  </section>
  <section class="panel">
   <div class="panel-head">
-   <div><div class="panel-title">Rundown Harian per Material</div><div class="panel-desc">Format ringkas seperti Excel: tanggal ditampilkan mendatar, tanpa kolom Incoming LOCAL dan IMPORT.</div></div>
-   <div class="controls"><input id="searchInput" list="partOptions" placeholder="Cari / pilih Part Number..." oninput="renderSelected()"><datalist id="partOptions"></datalist><select id="filterSelect" onchange="renderSelected()"><option value="all">Semua material</option><option value="negative">Stop Production</option><option value="normal">Saldo normal</option></select></div>
+   <div><div class="panel-title">Rundown Harian per Material</div><div class="panel-desc">Pilih sumber stok untuk menghitung proyeksi Stop Production.</div></div>
+   <div class="controls">
+    <input id="searchInput" list="partOptions" placeholder="Cari / pilih Part Number..." oninput="renderSelected()"><datalist id="partOptions"></datalist>
+    <select id="sourceSelect" onchange="renderSelected();updateSummary()">
+     <option value="ALL">ALL (LOCAL + IMPORT)</option><option value="LOCAL">LOCAL saja</option><option value="IMPORT">IMPORT saja</option>
+    </select>
+    <select id="filterSelect" onchange="renderSelected()"><option value="all">Semua material</option><option value="negative">Stop Production</option><option value="normal">Saldo normal</option></select>
+    <button type="button" onclick="downloadExcel()">↓ Download Excel</button>
+   </div>
   </div>
   <div class="stock-strip" id="stockStrip">
    <div class="stock-item"><div class="stock-label">LOCAL STOCK</div><div class="stock-value">—</div></div>
    <div class="stock-item"><div class="stock-label">IMPORT STOCK</div><div class="stock-value">—</div></div>
-   <div class="stock-item"><div class="stock-label">TOTAL WH STOCK</div><div class="stock-value">—</div></div>
+   <div class="stock-item"><div class="stock-label">STOCK DIPAKAI</div><div class="stock-value">—</div></div>
    <div class="stock-item"><div class="stock-label">WIP</div><div class="stock-value">—</div></div>
    <div class="stock-item"><div class="stock-label">TOTAL STOCK</div><div class="stock-value">—</div></div>
   </div>
   <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">Menunggu data...</td></tr></tbody></table></div>
-  <div class="note">Baris SU2ID Req dan KS Req menunjukkan kebutuhan material harian. Baris Stop Production menunjukkan proyeksi saldo setelah kebutuhan dan incoming diperhitungkan. Saldo negatif ditandai merah.</div>
+  <div class="note">WIP tetap diperhitungkan pada pilihan ALL, LOCAL, maupun IMPORT. Incoming mengikuti sumber yang dipilih. Baris Stop Production menunjukkan saldo proyeksi setelah kebutuhan dan incoming diperhitungkan.</div>
  </section>
  <footer>INGRESS WMS · Warehouse Material Control System · View Only</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbz18KU8XV-2lcv4dgyClNG2Q_O4kBz2dH5LxiYIkLiG91yq1XVfjerfxCm2OaDX36s/exec";
 let rundownData=null;
-function status(message,type="info"){const el=document.getElementById("status");el.textContent=message;el.className="status show "+type}
+function setStatus(message,type="info"){const el=document.getElementById("status");el.textContent=message;el.className="status show "+type}
 function loadData(){
  const btn=document.getElementById("refreshBtn");btn.disabled=true;btn.textContent="Memuat...";
- status("Mengambil data terbaru dari Rundown Stock...");
- const callback="__rundown_"+Date.now();
- const script=document.createElement("script");let finished=false;
+ setStatus("Mengambil data terbaru dari Rundown Stock...");
+ const callback="__rundown_"+Date.now(),script=document.createElement("script");let finished=false,timer;
  const finish=()=>{if(finished)return;finished=true;btn.disabled=false;btn.textContent="↻ Refresh Data";script.remove();clearTimeout(timer)};
- window[callback]=payload=>{finish();delete window[callback];if(!payload||payload.ok!==true){status(payload?.message||"Data Rundown tidak valid.","error");document.getElementById("dataStatus").textContent="Error";return}
- rundownData=payload;document.getElementById("updatedAt").textContent="Pembaruan API: "+formatDate(payload.updatedAt);document.getElementById("dataStatus").textContent="Terhubung";status("Data Rundown Stock berhasil dimuat.","ok");updateSummary();fillPartOptions();renderSelected()};
- script.onerror=()=>{finish();delete window[callback];status("Gagal mengakses API. Periksa deployment dan izin Web App.","error");document.getElementById("dataStatus").textContent="Error"};
+ window[callback]=payload=>{finish();delete window[callback];if(!payload||payload.ok!==true){setStatus(payload?.message||"Data Rundown tidak valid.","error");document.getElementById("dataStatus").textContent="Error";return}
+ rundownData=payload;document.getElementById("updatedAt").textContent="Pembaruan API: "+formatDate(payload.updatedAt);document.getElementById("dataStatus").textContent="Terhubung";setStatus("Data Rundown Stock berhasil dimuat.","ok");updateSummary();fillPartOptions();renderSelected()};
+ script.onerror=()=>{finish();delete window[callback];setStatus("Gagal mengakses API. Periksa deployment dan izin Web App.","error");document.getElementById("dataStatus").textContent="Error"};
  script.src=API_URL+"?callback="+callback+"&_="+Date.now();document.body.appendChild(script);
- const timer=setTimeout(()=>{finish();delete window[callback];status("Permintaan data terlalu lama. Silakan refresh kembali.","error");document.getElementById("dataStatus").textContent="Timeout"},20000);
+ timer=setTimeout(()=>{finish();delete window[callback];setStatus("Permintaan data terlalu lama. Silakan refresh kembali.","error");document.getElementById("dataStatus").textContent="Timeout"},20000);
 }
 function formatDate(value){if(!value)return"—";const d=new Date(value);return isNaN(d)?value:new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d)}
 function num(v){if(typeof v==="number")return v;if(v==null||v==="")return 0;const n=Number(String(v).replace(/\s/g,"").replace(/,/g,""));return Number.isFinite(n)?n:0}
 function fmt(v){return new Intl.NumberFormat("id-ID",{maximumFractionDigits:2}).format(num(v))}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function dayGroups(){const h=rundownData?.headers||[],dates=rundownData?.headerDates||[],out=[];for(let i=9;i<h.length;i+=5)out.push({index:i,date:dates[i]||"",su:h[i],ks:h[i+1],balance:h[i+4]});return out}
-function rowNegative(row){return dayGroups().some(g=>num(row[g.index+4])<0)}
+function dayGroups(){const h=rundownData?.headers||[],dates=rundownData?.headerDates||[],out=[];for(let i=9;i<h.length;i+=5)out.push({index:i,date:dates[i]||""});return out}
+function source(){return document.getElementById("sourceSelect").value}
+function stockValues(row){const local=num(row[2]),imp=num(row[3]),wip=num(row[5]),s=source();const wh=s==="LOCAL"?local:(s==="IMPORT"?imp:local+imp);return{local,imp,wip,wh,total:wh+wip}}
+function projectedValues(row){let balance=stockValues(row).total;return dayGroups().map(g=>{const su=num(row[g.index]),ks=num(row[g.index+1]),inLocal=num(row[g.index+2]),inImport=num(row[g.index+3]),s=source(),incoming=s==="LOCAL"?inLocal:(s==="IMPORT"?inImport:inLocal+inImport);balance=balance-su-ks+incoming;return{su,ks,balance}})}
+function rowNegative(row){return projectedValues(row).some(d=>d.balance<0)}
 function validRows(){return(rundownData?.rows||[]).filter(r=>String(r[0]||"").trim())}
 function updateSummary(){const rows=validRows();document.getElementById("totalMaterials").textContent=rows.length;document.getElementById("negativeMaterials").textContent=rows.filter(rowNegative).length;document.getElementById("planningPeriod").textContent=dayGroups().length+" Hari"}
 function fillPartOptions(){document.getElementById("partOptions").innerHTML=validRows().map(r=>`<option value="${esc(r[0])}">${esc(r[1]||"")}</option>`).join("")}
+function matchingRows(){const rows=validRows(),q=document.getElementById("searchInput").value.trim().toLowerCase(),f=document.getElementById("filterSelect").value;return rows.filter(r=>(!q||(String(r[0])+" "+String(r[1]||"")).toLowerCase().includes(q))&&(f==="all"||(f==="negative"&&rowNegative(r))||(f==="normal"&&!rowNegative(r))))}
 function renderSelected(){
- if(!rundownData)return;const rows=validRows(),query=document.getElementById("searchInput").value.trim().toLowerCase(),filter=document.getElementById("filterSelect").value;
- let matches=rows.filter(r=>(!query||(String(r[0])+" "+String(r[1]||"")).toLowerCase().includes(query))&&(filter==="all"||(filter==="negative"&&rowNegative(r))||(filter==="normal"&&!rowNegative(r))));
- const chosen=matches[0];const groups=dayGroups(),head=document.getElementById("tableHead"),body=document.getElementById("tableBody");
- if(!chosen){document.getElementById("stockStrip").innerHTML="";head.innerHTML="";body.innerHTML=`<tr><td class="empty">Tidak ada material yang sesuai pencarian atau filter.</td></tr>`;return}
- const labels=["LOCAL STOCK","IMPORT STOCK","TOTAL WH STOCK","WIP","TOTAL STOCK"],values=[chosen[2],chosen[3],chosen[4],chosen[5],chosen[6]];
- document.getElementById("stockStrip").innerHTML=labels.map((l,i)=>`<div class="stock-item"><div class="stock-label">${l}</div><div class="stock-value">${esc(values[i]||"0")}</div></div>`).join("");
+ if(!rundownData)return;const matches=matchingRows(),chosen=matches[0],groups=dayGroups(),head=document.getElementById("tableHead"),body=document.getElementById("tableBody");
+ if(!chosen){document.getElementById("stockStrip").innerHTML="";head.innerHTML="";body.innerHTML='<tr><td class="empty">Tidak ada material yang sesuai pencarian atau filter.</td></tr>';return}
+ const st=stockValues(chosen),labels=["LOCAL STOCK","IMPORT STOCK","STOCK DIPAKAI ("+source()+")","WIP","TOTAL STOCK"],vals=[st.local,st.imp,st.wh,st.wip,st.total];
+ document.getElementById("stockStrip").innerHTML=labels.map((l,i)=>`<div class="stock-item"><div class="stock-label">${l}</div><div class="stock-value">${fmt(vals[i])}</div></div>`).join("");
  head.innerHTML="<tr><th>Model</th>"+groups.map(g=>`<th class=\"date\">${esc(g.date||"—")}</th>`).join("")+"</tr>";
- const makeRow=(label,offset,negative=false)=>`<tr><th>${label}</th>${groups.map(g=>{const v=chosen[g.index+offset];return `<td class="${negative&&num(v)<0?"negative":(num(v)===0?"zero":"")}">${esc(v??"0")}</td>`}).join("")}</tr>`;
- body.innerHTML=makeRow("SU2ID",0)+makeRow("KS",1)+makeRow("Stop Production",4,true);
- const count=matches.length;
- const desc=chosen[1]?` · ${chosen[1]}`:"";
- document.querySelector(".panel-desc").textContent=`${chosen[0]}${desc} · Menampilkan 1 dari ${count} material yang cocok. Gunakan pencarian untuk memilih material lain.`;
+ const pr=projectedValues(chosen),make=(label,key)=>`<tr><th>${label}</th>${pr.map(d=>`<td class="${key==="balance"&&d[key]<0?"negative":(d[key]===0?"zero":"")}">${fmt(d[key])}</td>`).join("")}</tr>`;
+ body.innerHTML=make("SU2ID Req","su")+make("KS Req","ks")+make("Stop Production","balance");
+ document.querySelector(".panel-desc").textContent=`${chosen[0]}${chosen[1]?" · "+chosen[1]:""} · Sumber: ${source()} · Menampilkan 1 dari ${matches.length} material yang cocok.`;
+}
+function downloadExcel(){
+ if(!rundownData){setStatus("Data belum tersedia untuk diunduh.","error");return}
+ if(typeof XLSX==="undefined"){setStatus("Library Excel belum termuat. Periksa koneksi internet lalu coba lagi.","error");return}
+ const rows=matchingRows(),groups=dayGroups(),s=source();if(!rows.length){setStatus("Tidak ada material yang dapat diunduh.","error");return}
+ const aoa=[["INGRESS WMS - RUNDOWN STOCK & MRP"],["Sumber perhitungan",s==="ALL"?"ALL (LOCAL + IMPORT)":s],["WIP","Tetap diperhitungkan pada semua pilihan sumber"],["Waktu ekspor",new Date().toLocaleString("id-ID")],[]];
+ rows.forEach((r,i)=>{const st=stockValues(r),pr=projectedValues(r);aoa.push(["PART NUMBER",r[0],"DESCRIPTION",r[1]||""]);aoa.push(["LOCAL STOCK",st.local,"IMPORT STOCK",st.imp,"STOCK DIPAKAI",st.wh,"WIP",st.wip,"TOTAL STOCK",st.total]);aoa.push(["Model",...groups.map(g=>g.date||"Tanggal")]);aoa.push(["SU2ID Req",...pr.map(d=>d.su)]);aoa.push(["KS Req",...pr.map(d=>d.ks)]);aoa.push(["Stop Production",...pr.map(d=>d.balance)]);if(i<rows.length-1)aoa.push([])});
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[{wch:20},{wch:16},{wch:18},{wch:28},{wch:17},{wch:14},{wch:14},{wch:14},{wch:16},{wch:16},...groups.map(()=>({wch:13}))];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Rundown Stock");XLSX.writeFile(wb,"INGRESS_Rundown_"+s.toLowerCase()+".xlsx");setStatus("Excel berhasil diunduh untuk "+rows.length+" material dengan sumber "+s+".","ok");
 }
 loadData();
 </script>
