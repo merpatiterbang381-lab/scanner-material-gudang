@@ -400,6 +400,10 @@ nav .nav-home:hover{
     <div class="toolbar">
       <h2>Purchase Order List</h2>
       <div class="controls">
+        <select id="monthFilter" onchange="renderTable()" aria-label="Filter bulan PO">
+          <option value="">Memuat bulan...</option>
+        </select>
+
         <input
           type="text"
           id="searchInput"
@@ -457,6 +461,7 @@ const API_URL =
 
 let poData = [];
 let lastUpdated = null;
+let selectedMonth = "";
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString("id-ID");
@@ -470,6 +475,62 @@ function safe(value) {
     '"': "&quot;",
     "'": "&#39;"
   })[char]);
+}
+
+function getCurrentMonthLabel() {
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    month: "long",
+    year: "numeric"
+  }).formatToParts(new Date());
+
+  const month = parts.find(part => part.type === "month")?.value || "";
+  const year = parts.find(part => part.type === "year")?.value || "";
+
+  return month.charAt(0).toLocaleUpperCase("id-ID") +
+    month.slice(1) + " " + year;
+}
+
+function monthSortValue(label) {
+  const monthNames = [
+    "januari", "februari", "maret", "april", "mei", "juni",
+    "juli", "agustus", "september", "oktober", "november", "desember"
+  ];
+
+  const match = String(label || "").trim().match(/^([A-Za-zÀ-ÿ]+)\s+(\d{4})$/);
+  if (!match) return 0;
+
+  const monthIndex = monthNames.indexOf(match[1].toLocaleLowerCase("id-ID"));
+  return monthIndex < 0 ? 0 : Number(match[2]) * 12 + monthIndex;
+}
+
+function setupMonthFilter(months) {
+  const select = document.getElementById("monthFilter");
+  const currentMonth = getCurrentMonthLabel();
+
+  const available = [...new Set((months || [])
+    .map(value => String(value || "").trim())
+    .filter(Boolean))];
+
+  if (!available.includes(currentMonth)) available.push(currentMonth);
+
+  available.sort((a, b) => monthSortValue(b) - monthSortValue(a));
+
+  select.innerHTML = available.map(month =>
+    `<option value="${safe(month)}">${safe(month)}</option>`
+  ).join("");
+
+  const preferred = selectedMonth && available.includes(selectedMonth)
+    ? selectedMonth
+    : currentMonth;
+
+  selectedMonth = preferred;
+  select.value = preferred;
+}
+
+function getSelectedMonthData() {
+  const month = document.getElementById("monthFilter").value;
+  return poData.filter(item => String(item.month || "").trim() === month);
 }
 
 function loadPO() {
@@ -493,7 +554,7 @@ function loadPO() {
     poData = result.items || [];
     lastUpdated = result.updatedAt;
 
-    updateSummary(result.summary || {});
+    setupMonthFilter(result.months || []);
     renderTable();
 
     document.getElementById("lastUpdate").textContent =
@@ -513,18 +574,19 @@ function loadPO() {
   document.body.appendChild(script);
 }
 
-function updateSummary(summary) {
-  document.getElementById("totalPO").textContent =
-    formatNumber(summary.totalPO);
+function updateSummary(items) {
+  const totalPO = items.length;
+  const openPO = items.filter(item => item.status === "OPEN").length;
+  const closePO = items.filter(item => item.status === "CLOSE").length;
+  const totalOutstanding = items.reduce(
+    (sum, item) => sum + Number(item.outstanding || 0), 0
+  );
 
-  document.getElementById("openPO").textContent =
-    formatNumber(summary.openPO);
-
-  document.getElementById("closePO").textContent =
-    formatNumber(summary.closePO);
-
+  document.getElementById("totalPO").textContent = formatNumber(totalPO);
+  document.getElementById("openPO").textContent = formatNumber(openPO);
+  document.getElementById("closePO").textContent = formatNumber(closePO);
   document.getElementById("totalOutstanding").textContent =
-    formatNumber(summary.totalOutstanding);
+    formatNumber(totalOutstanding);
 }
 
 function renderTable() {
@@ -532,8 +594,13 @@ function renderTable() {
     .value.toLowerCase().trim();
 
   const status = document.getElementById("statusFilter").value;
+  const month = document.getElementById("monthFilter").value;
+  selectedMonth = month;
 
-  const filtered = poData.filter(item => {
+  const monthData = getSelectedMonthData();
+  updateSummary(monthData);
+
+  const filtered = monthData.filter(item => {
     const text = [
       item.partNumber,
       item.vendor,
@@ -542,7 +609,6 @@ function renderTable() {
 
     const matchSearch = text.includes(keyword);
     const matchStatus = status === "ALL" || item.status === status;
-
     return matchSearch && matchStatus;
   });
 
@@ -552,7 +618,7 @@ function renderTable() {
     tbody.innerHTML = `
       <tr>
         <td colspan="8" class="message">
-          Tidak ada data PO yang sesuai.
+          Tidak ada data PO untuk bulan ${safe(month)}.
         </td>
       </tr>`;
   } else {
@@ -568,17 +634,15 @@ function renderTable() {
           ${formatNumber(item.outstanding)}
         </td>
         <td class="center">
-          <span class="status ${safe(item.status)}">
-            ${safe(item.status)}
-          </span>
+          <span class="status ${safe(item.status)}">${safe(item.status)}</span>
         </td>
       </tr>
     `).join("");
   }
 
   document.getElementById("recordInfo").textContent =
-    "Menampilkan " + filtered.length +
-    " dari " + poData.length + " data PO.";
+    "Bulan " + month + " | Menampilkan " +
+    filtered.length + " dari " + monthData.length + " data PO.";
 }
 
 function showError(message) {
@@ -594,16 +658,19 @@ function showError(message) {
 }
 
 function exportExcel() {
-  if (!poData.length) {
-    alert("Belum ada data untuk diekspor.");
+  const monthData = getSelectedMonthData();
+
+  if (!monthData.length) {
+    alert("Tidak ada data PO untuk bulan yang dipilih.");
     return;
   }
 
-  const rows = poData.map((item, index) => ({
+  const rows = monthData.map((item, index) => ({
     "NO": index + 1,
     "Part Number": item.partNumber,
     "Vendor": item.vendor,
     "Number PO": item.numberPO,
+    "Bulan": item.month,
     "Qty PO": item.qtyPO,
     "Qty Receiving": item.qtyReceiving,
     "Outstanding": item.outstanding,
@@ -612,22 +679,23 @@ function exportExcel() {
 
   const worksheet = XLSX.utils.json_to_sheet(rows);
   const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "PO Control");
 
-  XLSX.utils.book_append_sheet(
-    workbook,
-    worksheet,
-    "PO Control"
-  );
+  const monthFile = String(document.getElementById("monthFilter").value)
+    .replace(/[^A-Za-z0-9_-]/g, "_");
 
   XLSX.writeFile(
     workbook,
-    "PO_Control_" + new Date().toISOString().slice(0, 10) + ".xlsx"
+    "PO_Control_" + monthFile + "_" +
+    new Date().toISOString().slice(0, 10) + ".xlsx"
   );
 }
 
 function exportPDF() {
-  if (!poData.length) {
-    alert("Belum ada data untuk diekspor.");
+  const monthData = getSelectedMonthData();
+
+  if (!monthData.length) {
+    alert("Tidak ada data PO untuk bulan yang dipilih.");
     return;
   }
 
@@ -638,22 +706,26 @@ function exportPDF() {
     format: "a4"
   });
 
+  const month = document.getElementById("monthFilter").value;
+
   doc.setFontSize(16);
   doc.text("PURCHASE ORDER CONTROL", 14, 15);
-
+  doc.setFontSize(10);
+  doc.text("Periode: " + month, 14, 22);
   doc.setFontSize(9);
   doc.text(
     "Warehouse Management System | " +
     new Date().toLocaleString("id-ID"),
     14,
-    22
+    28
   );
 
-  const rows = poData.map((item, index) => [
+  const rows = monthData.map((item, index) => [
     index + 1,
     item.partNumber,
     item.vendor,
     item.numberPO,
+    item.month,
     formatNumber(item.qtyPO),
     formatNumber(item.qtyReceiving),
     formatNumber(item.outstanding),
@@ -661,30 +733,21 @@ function exportPDF() {
   ]);
 
   doc.autoTable({
-    startY: 28,
+    startY: 34,
     head: [[
-      "NO",
-      "PART NUMBER",
-      "VENDOR",
-      "NUMBER PO",
-      "QTY PO",
-      "QTY RECEIVING",
-      "OUTSTANDING",
-      "STATUS"
+      "NO", "PART NUMBER", "VENDOR", "NUMBER PO", "BULAN",
+      "QTY PO", "QTY RECEIVING", "OUTSTANDING", "STATUS"
     ]],
     body: rows,
     theme: "grid",
-    styles: {
-      fontSize: 8,
-      cellPadding: 2.5
-    },
-    headStyles: {
-      fillColor: [16, 43, 70]
-    }
+    styles: { fontSize: 8, cellPadding: 2.5 },
+    headStyles: { fillColor: [16, 43, 70] }
   });
 
+  const monthFile = String(month).replace(/[^A-Za-z0-9_-]/g, "_");
   doc.save(
-    "PO_Control_" + new Date().toISOString().slice(0, 10) + ".pdf"
+    "PO_Control_" + monthFile + "_" +
+    new Date().toISOString().slice(0, 10) + ".pdf"
   );
 }
 
