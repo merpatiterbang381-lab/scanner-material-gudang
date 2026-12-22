@@ -107,6 +107,20 @@ h1{
 }
 
 .status.error{color:var(--red)}
+.heading-tools{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap
+}
+.heading-tools label{
+  font-size:10px;
+  font-weight:800;
+  color:var(--muted);
+  letter-spacing:.5px
+}
+#monthFilter{min-width:155px;font-weight:600}
 
 .kpis{
   display:grid;
@@ -322,8 +336,14 @@ tbody tr:hover{background:#f9fcfd}
     </div>
   </div>
 
-  <div id="loadStatus" class="status">
-    Menghubungkan ke PO Control...
+  <div class="heading-tools">
+    <label for="monthFilter">FILTER BULAN</label>
+    <select id="monthFilter" aria-label="Filter bulan">
+      <option value="">Memuat bulan...</option>
+    </select>
+    <div id="loadStatus" class="status">
+      Menghubungkan ke PO Control...
+    </div>
   </div>
 </div>
 
@@ -434,6 +454,9 @@ tbody tr:hover{background:#f9fcfd}
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxHt3FVgWrAuWSonItcHGSezO3XO60NmrA0jJ0R-T-Z_nIzkiZu0t2JQ5djR2KeHU6D/exec';
 
 let vendorData=[];
+let allPOMonths=[];
+let selectedMonth='';
+let allPORows=[];
 
 const num=v=>{
   const n=Number(String(v??0).replace(/,/g,''));
@@ -460,15 +483,62 @@ function status(msg,error=false){
   e.className='status'+(error?' error':'');
 }
 
-function loadData(){
+function currentMonthLabel(){
+  const label=new Intl.DateTimeFormat('id-ID',{
+    month:'long',
+    year:'numeric',
+    timeZone:'Asia/Jakarta'
+  }).format(new Date());
+  return label.charAt(0).toUpperCase()+label.slice(1);
+}
 
+function monthSortValue(label){
+  const parts=String(label||'').trim().split(/\s+/);
+  if(parts.length<2)return 0;
+  const months=[
+    'januari','februari','maret','april','mei','juni',
+    'juli','agustus','september','oktober','november','desember'
+  ];
+  const monthIndex=months.indexOf(parts[0].toLowerCase());
+  const year=Number(parts[1]);
+  return year*100+(monthIndex>=0?monthIndex+1:0);
+}
+
+function setupMonthFilter(months){
+  const select=document.getElementById('monthFilter');
+  const current=currentMonthLabel();
+  const values=[...new Set((months||[])
+    .map(v=>String(v||'').trim())
+    .filter(Boolean))];
+
+  if(current&&!values.some(v=>v.toLowerCase()===current.toLowerCase())){
+    values.push(current);
+  }
+
+  values.sort((a,b)=>monthSortValue(b)-monthSortValue(a));
+
+  allPOMonths=values;
+  const previous=selectedMonth||current;
+  selectedMonth=values.find(v=>v.toLowerCase()===previous.toLowerCase())
+    ||values.find(v=>v.toLowerCase()===current.toLowerCase())
+    ||values[0]
+    ||current;
+
+  select.innerHTML=values.map(month=>
+    `<option value="${esc(month)}">${esc(month)}</option>`
+  ).join('');
+
+  select.value=selectedMonth;
+  select.disabled=values.length===0;
+}
+
+function loadData(){
   const cb='vendorKpi_'+Date.now();
   const script=document.createElement('script');
   let done=false;
 
   const timer=setTimeout(()=>{
     if(done)return;
-
     done=true;
     delete window[cb];
     script.remove();
@@ -480,11 +550,9 @@ function loadData(){
 
     document.getElementById('vendorRows').innerHTML=
       '<tr><td colspan="8" class="empty">Data belum dapat dimuat.</td></tr>';
-
   },20000);
 
   window[cb]=res=>{
-
     if(done)return;
 
     done=true;
@@ -506,21 +574,18 @@ function loadData(){
       return;
     }
 
-    aggregate(rows);
-    status('Data berhasil diperbarui');
-
+    allPORows=rows;
+    setupMonthFilter(res.months||rows.map(r=>r.month));
+    aggregate(allPORows);
+    status('Data berhasil diperbarui · '+selectedMonth);
   };
 
   script.onerror=()=>{
-
     if(done)return;
-
     done=true;
     clearTimeout(timer);
     delete window[cb];
-
     status('Tidak dapat menghubungi Apps Script.',true);
-
   };
 
   script.src=
@@ -529,30 +594,24 @@ function loadData(){
     '&_='+Date.now();
 
   document.body.appendChild(script);
-
 }
 
 function aggregate(rows){
+  const selectedRows=rows.filter(r=>
+    String(r.month||'').trim().toLowerCase()===
+    String(selectedMonth||'').trim().toLowerCase()
+  );
 
   const map=new Map();
 
-  rows.forEach(r=>{
-
+  selectedRows.forEach(r=>{
     const vendor=
       String(r.vendor??r.Vendor??'').trim()
       ||'Vendor tidak diketahui';
 
-    const po=num(
-      r.qtyPO??r.qtyPo??r['Qty PO']
-    );
-
-    const received=num(
-      r.qtyReceiving??r.qtyReceived??r['Qty Receiving']
-    );
-
-    const outstanding=num(
-      r.outstanding??r.Outstanding??(po-received)
-    );
+    const po=num(r.qtyPO??r.qtyPo??r['Qty PO']);
+    const received=num(r.qtyReceiving??r.qtyReceived??r['Qty Receiving']);
+    const outstanding=num(r.outstanding??r.Outstanding??(po-received));
 
     if(!map.has(vendor)){
       map.set(vendor,{
@@ -565,12 +624,10 @@ function aggregate(rows){
     }
 
     const v=map.get(vendor);
-
     v.lines++;
     v.qtyPO+=po;
     v.qtyReceiving+=received;
     v.outstanding+=outstanding;
-
   });
 
   vendorData=[...map.values()].map(v=>({
@@ -579,7 +636,6 @@ function aggregate(rows){
   }));
 
   render();
-
 }
 
 function rating(rate){
@@ -823,6 +879,13 @@ function drawFulfillment(rate){
   x.fillText('Fulfillment',cx,cy+25);
 
 }
+
+document.getElementById('monthFilter')
+  .addEventListener('change',e=>{
+    selectedMonth=e.target.value;
+    aggregate(allPORows);
+    status('Data berhasil diperbarui · '+selectedMonth);
+  });
 
 document.getElementById('searchVendor')
   .addEventListener('input',render);
