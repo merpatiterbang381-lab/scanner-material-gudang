@@ -43,8 +43,8 @@ select,input{height:38px;border:1px solid var(--border);border-radius:8px;paddin
 </div></div>
 <div id="message"></div>
 <div class="panel"><div class="scroll"><table>
-<thead><tr><th>NO</th><th>VENDOR</th><th>PART NUMBER</th><th>NUMBER PO</th><th>QTY PO</th><th>DELIVERY PLAN</th><th>TOTAL PLAN</th><th>ACTUAL IN</th><th>BALANCE PO</th><th>STATUS</th></tr></thead>
-<tbody id="body"><tr><td colspan="10" class="empty">Pilih bulan dan muat data.</td></tr></tbody>
+<thead><tr><th>NO</th><th>VENDOR</th><th>PART NUMBER</th><th>NUMBER PO</th><th>QTY PO</th><th>QTY/PACK</th><th>DELIVERY PLAN</th><th>TOTAL PLAN</th><th>ACTUAL IN</th><th>BALANCE PO</th><th>STATUS</th></tr></thead>
+<tbody id="body"><tr><td colspan="11" class="empty">Pilih bulan dan muat data.</td></tr></tbody>
 </table></div></div>
 <footer class="footer"><b>PT INGRESS INDUSTRIAL INDONESIA</b><br>Warehouse Inventory Management System<br>Schedule Delivery - LOCAL Supplier</footer>
 </div>
@@ -63,36 +63,9 @@ function jsonp(params,callback){
  document.body.appendChild(script);
 }
 function showMessage(t){$("message").innerHTML=`<div class="error">${esc(t)}</div>`}
-function monthSortValue(label){
- const names=["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];
- const p=String(label||"").trim().toLowerCase().split(/\s+/);
- const idx=names.indexOf(p[0]);
- const year=Number(p[1]);
- return year&&idx>=0?year*12+idx:-1;
-}
-function initPage(){
- $("refreshBtn").disabled=true;
- jsonp({action:"schedule",month:""},r=>{
-  $("refreshBtn").disabled=false;
-  if(!r||!r.ok){showMessage(r?.message||"Daftar bulan PO gagal dimuat. Periksa koneksi Apps Script.");return;}
-  months=r.months||[];
-  renderMonthOptions("");
-  if(!months.length){
-   $("body").innerHTML='<tr><td colspan="10" class="empty">Belum ada data Bulan di PO Control kolom H.</td></tr>';
-   showMessage("Data bulan belum ditemukan. Pastikan kolom H pada PO Control terisi, misalnya Januari 2027.");
-   return;
-  }
-  const sorted=[...months].sort((a,b)=>monthSortValue(a)-monthSortValue(b));
-  const now=new Date();
-  const currentLabel=new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(now);
-  const match=months.find(m=>String(m).toLowerCase()===currentLabel.toLowerCase());
-  $("monthFilter").value=match||sorted[sorted.length-1];
-  loadData();
- });
-}
 function loadData(){
  const month=$("monthFilter").value;
- if(!month){$("body").innerHTML='<tr><td colspan="10" class="empty">Pilih bulan PO terlebih dahulu.</td></tr>';return;}
+ if(!month){$("body").innerHTML='<tr><td colspan="11" class="empty">Pilih bulan PO terlebih dahulu.</td></tr>';return;}
  $("refreshBtn").disabled=true;
  jsonp({action:"schedule",month},r=>{
   $("refreshBtn").disabled=false;
@@ -126,18 +99,18 @@ function statusOf(x){
 function renderTable(){
  const vendor=$("vendorFilter").value,q=$("search").value.toLowerCase().trim();
  const rows=items.filter(x=>(!vendor||x.vendor===vendor)&&[x.vendor,x.partNumber,x.numberPO].join(" ").toLowerCase().includes(q));
- if(!rows.length){$("body").innerHTML='<tr><td colspan="10" class="empty">Tidak ada PO untuk filter ini.</td></tr>';return}
+ if(!rows.length){$("body").innerHTML='<tr><td colspan="11" class="empty">Tidak ada PO untuk filter ini.</td></tr>';return}
  $("body").innerHTML=rows.map((x,i)=>{
   const sched=(x.schedules||[]).sort((a,b)=>new Date(a.deliveryDate)-new Date(b.deliveryDate));
-  const planHtml=sched.length?sched.map(s=>`<div class="detail-row"><span>${new Date(s.deliveryDate).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})}</span><b>${fmt(s.qtyPlan)} PCS</b></div>`).join(""):'<span class="muted">Belum generate jadwal</span>';
+  const planHtml=sched.length?sched.map(s=>`<div class="detail-row"><span>${new Date(s.deliveryDate).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})}</span><b>${fmt(s.qtyPlan)} PCS (${fmt(x.qtyPerPack>0?s.qtyPlan/x.qtyPerPack:0)} Pack)</b></div>`).join(""):'<span class="muted">Belum generate jadwal</span>';
   const st=statusOf(x);
-  return `<tr><td>${i+1}</td><td>${esc(x.vendor)}</td><td class="part">${esc(x.partNumber)}</td><td>${esc(x.numberPO)}</td><td class="num">${fmt(x.totalQtyPO)}</td><td><div class="detail">${planHtml}</div></td><td class="num">${fmt(x.totalPlan)}</td><td class="num">${fmt(x.actual)}</td><td class="num">${fmt(x.balance)}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;
+  return `<tr><td>${i+1}</td><td>${esc(x.vendor)}</td><td class="part">${esc(x.partNumber)}</td><td>${esc(x.numberPO)}</td><td class="num">${fmt(x.totalQtyPO)}</td><td class="num">${fmt(x.qtyPerPack)} PCS</td><td><div class="detail">${planHtml}</div></td><td class="num">${fmt(x.totalPlan)}</td><td class="num">${fmt(x.actual)}</td><td class="num">${fmt(x.balance)}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;
  }).join("");
 }
 function generateSchedule(){
  const month=$("monthFilter").value;
  if(!month){alert("Pilih Bulan PO terlebih dahulu.");return}
- if(!confirm("Generate ulang jadwal untuk seluruh PO LOCAL pada "+month+"? Jadwal yang sudah ada untuk bulan ini akan diganti dengan pembagian 35%-35%-30%."))return;
+ if(!confirm("Generate ulang jadwal untuk seluruh PO LOCAL pada "+month+"? Jadwal yang sudah ada untuk bulan ini akan diganti dengan pembagian 35%-35%-30% yang dibulatkan ke kelipatan Qty Pack. Total Qty PO harus kelipatan Qty Pack."))return;
  $("generateBtn").disabled=true;
  jsonp({action:"schedule_generate",month},r=>{
   $("generateBtn").disabled=false;
@@ -149,20 +122,40 @@ function downloadExcel(){
  if(!window.XLSX){alert("Library Excel belum termuat.");return}
  const vendor=$("vendorFilter").value,q=$("search").value.toLowerCase().trim();
  const rows=items.filter(x=>(!vendor||x.vendor===vendor)&&[x.vendor,x.partNumber,x.numberPO].join(" ").toLowerCase().includes(q));
- const data=[["Vendor","Part Number","Number PO","Bulan","Total Qty PO","Delivery 1 Date","Delivery 1 Qty","Delivery 2 Date","Delivery 2 Qty","Final Date","Final Qty","Total Plan","Actual IN","Balance PO","Status"]];
+ const data=[["Vendor","Part Number","Number PO","Bulan","Total Qty PO","Qty per Pack","Delivery 1 Date","Delivery 1 Qty (PCS)","Delivery 1 (Pack)","Delivery 2 Date","Delivery 2 Qty (PCS)","Delivery 2 (Pack)","Final Date","Final Qty (PCS)","Final (Pack)","Total Plan","Actual IN","Balance PO","Status"]];
  rows.forEach(x=>{
   const s=(x.schedules||[]).sort((a,b)=>new Date(a.deliveryDate)-new Date(b.deliveryDate));
   const d=i=>s[i]?.deliveryDate?new Date(s[i].deliveryDate):"";
   const n=i=>Number(s[i]?.qtyPlan)||0;
-  data.push([x.vendor,x.partNumber,x.numberPO,x.month,x.totalQtyPO,d(0),n(0),d(1),n(1),d(2),n(2),x.totalPlan,x.actual,x.balance,statusOf(x)[0]]);
+  data.push([x.vendor,x.partNumber,x.numberPO,x.month,x.totalQtyPO,x.qtyPerPack,d(0),n(0),x.qtyPerPack?n(0)/x.qtyPerPack:0,d(1),n(1),x.qtyPerPack?n(1)/x.qtyPerPack:0,d(2),n(2),x.qtyPerPack?n(2)/x.qtyPerPack:0,x.totalPlan,x.actual,x.balance,statusOf(x)[0]]);
  });
- const ws=XLSX.utils.aoa_to_sheet(data);ws["!cols"]=[{wch:22},{wch:20},{wch:18},{wch:18},{wch:14},{wch:16},{wch:15},{wch:16},{wch:15},{wch:16},{wch:15},{wch:14},{wch:14},{wch:14},{wch:14}];
+ const ws=XLSX.utils.aoa_to_sheet(data);ws["!cols"]=[{wch:22},{wch:20},{wch:18},{wch:18},{wch:14},{wch:14},{wch:16},{wch:16},{wch:14},{wch:16},{wch:16},{wch:14},{wch:16},{wch:16},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Schedule Delivery");
  XLSX.writeFile(wb,"Schedule_Delivery_"+($("monthFilter").value||"LOCAL").replace(/\s+/g,"_")+".xlsx");
+}
+function monthSortValue(label){
+ const names=["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];
+ const parts=String(label||"").toLowerCase().trim().split(/\s+/);
+ const idx=names.indexOf(parts[0]), year=Number(parts[1]);
+ return idx>=0&&Number.isFinite(year)?year*12+idx:-1;
+}
+function initPage(){
+ jsonp({action:"schedule"},r=>{
+  if(!r||!r.ok){showMessage(r?.message||"Daftar bulan PO gagal dimuat.");return;}
+  months=r.months||[];
+  renderMonthOptions("");
+  if(!months.length){$("body").innerHTML='<tr><td colspan="11" class="empty">Belum ada Bulan PO pada sheet PO Control kolom H.</td></tr>';return;}
+  const now=new Date();
+  const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const current=monthNames[now.getMonth()]+' '+now.getFullYear();
+  const chosen=months.find(m=>m.toLowerCase()===current.toLowerCase()) || months.slice().sort((a,b)=>monthSortValue(b)-monthSortValue(a))[0];
+  $("monthFilter").value=chosen;
+  loadData();
+ });
 }
 $("monthFilter").addEventListener("change",loadData);
 $("vendorFilter").addEventListener("change",renderTable);
 $("search").addEventListener("input",renderTable);
-document.addEventListener("DOMContentLoaded",initPage);
+initPage();
 </script>
 </body></html>
