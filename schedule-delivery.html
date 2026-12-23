@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142338">
+<title>Schedule Delivery | PT Ingress Industrial Indonesia</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#142338;--navy2:#203650;--red:#bd2634;--bg:#f1f4f8;--text:#1c2938;--muted:#718096;--border:#e1e7ee;--green:#16804e;--orange:#b86a12}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+.container{width:100%;margin:auto}.header{background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:22px 24px;border-top:5px solid var(--red);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 7px 20px #14233818}
+h1{font-size:24px;margin:0 0 7px}.sub{font-size:12px;color:#d2dce8;margin:3px 0}.live{font-size:11px;background:#ffffff1c;border:1px solid #ffffff30;border-radius:25px;padding:8px 12px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:21px 0 11px}.heading h2{font-size:16px;color:var(--navy);margin:0}.muted{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.card{background:#fff;border:1px solid var(--border);border-left:4px solid #2563a6;border-radius:12px;padding:15px;min-height:94px}.card.green{border-left-color:var(--green)}.card.orange{border-left-color:var(--orange)}.card.red{border-left-color:var(--red)}.label{font-size:10px;color:var(--muted);font-weight:bold}.value{font-size:24px;font-weight:800;color:var(--navy);margin-top:9px}
+.toolbar{margin-top:13px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input{height:38px;border:1px solid var(--border);border-radius:8px;padding:0 11px;background:#fff;color:var(--text);font-size:12px}.search{min-width:220px}
+.btn{border:0;border-radius:8px;padding:11px 14px;font-size:11px;font-weight:bold;cursor:pointer;background:var(--navy);color:#fff}.btn:disabled{opacity:.5;cursor:wait}.greenbtn{background:var(--green)}.redbtn{background:var(--red)}
+.panel{margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th{background:var(--navy2);color:#fff;text-align:left;font-size:10px;padding:13px 10px;white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #edf0f4;font-size:11px;white-space:nowrap}tbody tr:hover{background:#f8fafc}.num{text-align:right;font-variant-numeric:tabular-nums}.part{font-weight:bold;color:var(--navy)}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:bold}.closed{background:#e8f6ee;color:var(--green)}.open{background:#fff4df;color:#9a5a00}.overdue{background:#fff0f0;color:var(--red)}
+.detail{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;margin:6px 0;white-space:normal;min-width:240px}.detail-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:10px}.empty{text-align:center;padding:35px;color:var(--muted)}.error{padding:14px;background:#fff1f1;color:var(--red);border:1px solid #ffd5d5;border-radius:9px;margin-top:12px}.footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.7;margin:24px 0 8px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:20px}}@media(max-width:480px){body{padding:8px}.cards{gap:8px}.card{padding:11px}.value{font-size:20px}.tools{width:100%}.tools select,.tools input{flex:1;min-width:0}.search{width:100%}.btn{flex:1}}
+</style>
+</head>
+<body><div class="container">
+<header class="header"><div><h1>Schedule Delivery</h1><p class="sub">PT INGRESS INDUSTRIAL INDONESIA</p><p class="sub">LOCAL SUPPLIER DELIVERY PLANNING & MONITORING</p></div><div class="live">● LOCAL PO SCHEDULE</div></header>
+<div class="heading"><h2>Schedule Overview</h2><span class="muted" id="updated">Menunggu data...</span></div>
+<section class="cards">
+<div class="card"><div class="label">TOTAL PO</div><div class="value" id="totalPO">-</div></div>
+<div class="card"><div class="label">TOTAL QTY PO</div><div class="value" id="totalQty">-</div></div>
+<div class="card green"><div class="label">TOTAL ACTUAL IN</div><div class="value" id="totalActual">-</div></div>
+<div class="card orange"><div class="label">TOTAL QTY PLAN</div><div class="value" id="totalPlan">-</div></div>
+</section>
+<div class="heading"><h2>PO Delivery Schedule</h2><span class="muted">Target PO Close: tanggal 21 setiap bulan</span></div>
+<div class="toolbar"><div class="tools">
+<select id="monthFilter"><option value="">Pilih Bulan PO</option></select>
+<select id="vendorFilter"><option value="">Semua Vendor</option></select>
+<input id="search" class="search" type="search" placeholder="Cari Part Number / Number PO / Vendor">
+</div><div class="tools">
+<button class="btn" id="refreshBtn" onclick="loadData()">↻ REFRESH</button>
+<button class="btn redbtn" id="generateBtn" onclick="generateSchedule()">GENERATE 35% - 35% - 30%</button>
+<button class="btn greenbtn" onclick="downloadExcel()">↓ DOWNLOAD EXCEL</button>
+</div></div>
+<div id="message"></div>
+<div class="panel"><div class="scroll"><table>
+<thead><tr><th>NO</th><th>VENDOR</th><th>PART NUMBER</th><th>NUMBER PO</th><th>QTY PO</th><th>DELIVERY PLAN</th><th>TOTAL PLAN</th><th>ACTUAL IN</th><th>BALANCE PO</th><th>STATUS</th></tr></thead>
+<tbody id="body"><tr><td colspan="10" class="empty">Pilih bulan dan muat data.</td></tr></tbody>
+</table></div></div>
+<footer class="footer"><b>PT INGRESS INDUSTRIAL INDONESIA</b><br>Warehouse Inventory Management System<br>Schedule Delivery - LOCAL Supplier</footer>
+</div>
+<script>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxHt3FVgWrAuWSonItcHGSezO3XO60NmrA0jJ0R-T-Z_nIzkiZu0t2JQ5djR2KeHU6D/exec";
+let items=[], months=[], timer=null;
+const $=id=>document.getElementById(id);
+const fmt=v=>new Intl.NumberFormat("id-ID").format(Number(v)||0);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function jsonp(params,callback){
+ const cb="wmsScheduleCallback";
+ window[cb]=r=>{delete window[cb];script.remove();callback(r)};
+ const script=document.createElement("script");
+ script.src=SCRIPT_URL+"?"+new URLSearchParams({...params,callback:cb,cacheBust:Date.now()});
+ script.onerror=()=>{delete window[cb];script.remove();showMessage("Tidak dapat menghubungi Apps Script. Periksa URL deployment.");};
+ document.body.appendChild(script);
+}
+function showMessage(t){$("message").innerHTML=`<div class="error">${esc(t)}</div>`}
+function loadData(){
+ const month=$("monthFilter").value;
+ if(!month){$("body").innerHTML='<tr><td colspan="10" class="empty">Pilih bulan PO terlebih dahulu.</td></tr>';return;}
+ $("refreshBtn").disabled=true;
+ jsonp({action:"schedule",month},r=>{
+  $("refreshBtn").disabled=false;
+  if(!r||!r.ok){showMessage(r?.message||"Data gagal dimuat.");return;}
+  items=r.items||[];months=r.months||[];
+  renderMonthOptions(r.selectedMonth);renderVendorOptions();
+  updateSummary(r.summary||{});renderTable();
+  $("updated").textContent="Last Update: "+new Date(r.updatedAt).toLocaleString("id-ID");
+  $("message").innerHTML="";
+ });
+}
+function renderMonthOptions(selected){
+ const el=$("monthFilter"),old=selected||el.value;
+ el.innerHTML='<option value="">Pilih Bulan PO</option>'+months.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+ if(old&&months.includes(old))el.value=old;
+}
+function renderVendorOptions(){
+ const el=$("vendorFilter"),old=el.value;
+ const vendors=[...new Set(items.map(x=>x.vendor).filter(Boolean))].sort();
+ el.innerHTML='<option value="">Semua Vendor</option>'+vendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+ if(vendors.includes(old))el.value=old;
+}
+function updateSummary(s){$("totalPO").textContent=fmt(s.totalPO);$("totalQty").textContent=fmt(s.totalQtyPO);$("totalActual").textContent=fmt(s.totalActual);$("totalPlan").textContent=fmt(s.totalPlan)}
+function statusOf(x){
+ if(x.actual>=x.totalQtyPO)return ["CLOSED","closed"];
+ const now=new Date(),deadline=new Date(now.getFullYear(),now.getMonth(),21,23,59,59);
+ let monthDate;
+ try{const p=x.month.toLowerCase().split(/\s+/);const names=["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];monthDate=new Date(Number(p[1]),names.indexOf(p[0]),21,23,59,59)}catch(e){}
+ return monthDate&&now>monthDate?["OVERDUE","overdue"]:["OPEN","open"];
+}
+function renderTable(){
+ const vendor=$("vendorFilter").value,q=$("search").value.toLowerCase().trim();
+ const rows=items.filter(x=>(!vendor||x.vendor===vendor)&&[x.vendor,x.partNumber,x.numberPO].join(" ").toLowerCase().includes(q));
+ if(!rows.length){$("body").innerHTML='<tr><td colspan="10" class="empty">Tidak ada PO untuk filter ini.</td></tr>';return}
+ $("body").innerHTML=rows.map((x,i)=>{
+  const sched=(x.schedules||[]).sort((a,b)=>new Date(a.deliveryDate)-new Date(b.deliveryDate));
+  const planHtml=sched.length?sched.map(s=>`<div class="detail-row"><span>${new Date(s.deliveryDate).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})}</span><b>${fmt(s.qtyPlan)} PCS</b></div>`).join(""):'<span class="muted">Belum generate jadwal</span>';
+  const st=statusOf(x);
+  return `<tr><td>${i+1}</td><td>${esc(x.vendor)}</td><td class="part">${esc(x.partNumber)}</td><td>${esc(x.numberPO)}</td><td class="num">${fmt(x.totalQtyPO)}</td><td><div class="detail">${planHtml}</div></td><td class="num">${fmt(x.totalPlan)}</td><td class="num">${fmt(x.actual)}</td><td class="num">${fmt(x.balance)}</td><td><span class="status ${st[1]}">${st[0]}</span></td></tr>`;
+ }).join("");
+}
+function generateSchedule(){
+ const month=$("monthFilter").value;
+ if(!month){alert("Pilih Bulan PO terlebih dahulu.");return}
+ if(!confirm("Generate ulang jadwal untuk seluruh PO LOCAL pada "+month+"? Jadwal yang sudah ada untuk bulan ini akan diganti dengan pembagian 35%-35%-30%."))return;
+ $("generateBtn").disabled=true;
+ jsonp({action:"schedule_generate",month},r=>{
+  $("generateBtn").disabled=false;
+  if(!r||!r.ok){showMessage(r?.message||"Generate gagal.");return}
+  items=r.items||[];updateSummary(r.summary||{});renderVendorOptions();renderTable();$("message").innerHTML="";
+ });
+}
+function downloadExcel(){
+ if(!window.XLSX){alert("Library Excel belum termuat.");return}
+ const vendor=$("vendorFilter").value,q=$("search").value.toLowerCase().trim();
+ const rows=items.filter(x=>(!vendor||x.vendor===vendor)&&[x.vendor,x.partNumber,x.numberPO].join(" ").toLowerCase().includes(q));
+ const data=[["Vendor","Part Number","Number PO","Bulan","Total Qty PO","Delivery 1 Date","Delivery 1 Qty","Delivery 2 Date","Delivery 2 Qty","Final Date","Final Qty","Total Plan","Actual IN","Balance PO","Status"]];
+ rows.forEach(x=>{
+  const s=(x.schedules||[]).sort((a,b)=>new Date(a.deliveryDate)-new Date(b.deliveryDate));
+  const d=i=>s[i]?.deliveryDate?new Date(s[i].deliveryDate):"";
+  const n=i=>Number(s[i]?.qtyPlan)||0;
+  data.push([x.vendor,x.partNumber,x.numberPO,x.month,x.totalQtyPO,d(0),n(0),d(1),n(1),d(2),n(2),x.totalPlan,x.actual,x.balance,statusOf(x)[0]]);
+ });
+ const ws=XLSX.utils.aoa_to_sheet(data);ws["!cols"]=[{wch:22},{wch:20},{wch:18},{wch:18},{wch:14},{wch:16},{wch:15},{wch:16},{wch:15},{wch:16},{wch:15},{wch:14},{wch:14},{wch:14},{wch:14}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Schedule Delivery");
+ XLSX.writeFile(wb,"Schedule_Delivery_"+($("monthFilter").value||"LOCAL").replace(/\s+/g,"_")+".xlsx");
+}
+$("monthFilter").addEventListener("change",loadData);
+$("vendorFilter").addEventListener("change",renderTable);
+$("search").addEventListener("input",renderTable);
+</script>
+</body></html>
